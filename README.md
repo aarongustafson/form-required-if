@@ -202,11 +202,13 @@ fails. Reset buttons still clear entries through native form behavior. If you
 adapt the examples for a real service, choose its submission method and endpoint
 and validate the conditional requirements on that server.
 
-This styling update doesn’t change lifecycle behavior. One existing limitation:
-if an already-required field is disconnected, its condition is cleared while
-detached, and the same element is reconnected, its native `required` state can
-remain stale until the condition next becomes true and then false. Avoid that
-sequence when moving live form controls.
+Disconnecting removes the generated indicator, detaches form listeners, and
+cancels pending setup and reset work. It retains the field’s value and current
+native `required` and `aria-required` state while detached. On reconnection,
+the component finds its field and containing form again, evaluates the current
+conditions, and recreates the indicator with matching visibility. Moving it to
+another form uses that form’s condition fields. Reset evaluation runs in the
+next animation frame, after native values have reset.
 
 Treat `indicator` HTML as trusted author content: the component inserts it as
 markup, not sanitized text. Don’t put untrusted input in that attribute. Use

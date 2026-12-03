@@ -35,6 +35,66 @@ async function demo(page, name = 'index.html') {
 		.toBe(true);
 }
 
+for (const moveToNewForm of [false, true]) {
+	test(`reconnection evaluates ${moveToNewForm ? 'new' : 'current'} form conditions and preserves entered values`, async ({
+		page,
+	}) => {
+		await demo(page);
+		await page.evaluate(() => {
+			const fixture = document.createElement('div');
+			fixture.id = 'lifecycle-fixture';
+			fixture.innerHTML = `
+				<form id="original-owner">
+					<input name="trigger" value="yes">
+					<form-required-if conditions="trigger=yes" indicator="*">
+						<label for="lifecycle-details">Details</label>
+						<input id="lifecycle-details" name="details" value="Keep this">
+					</form-required-if>
+				</form>
+				<form id="new-owner"><input name="trigger"></form>
+			`;
+			document.body.appendChild(fixture);
+		});
+		const host = page.locator('#lifecycle-fixture form-required-if');
+		const field = host.locator('input');
+		await expect(field).toHaveAttribute('required', '');
+		await host.evaluate((host, move) => {
+			const original = host.closest('form');
+			host.remove();
+			original.elements.trigger.value = '';
+			document
+				.querySelector(move ? '#new-owner' : '#original-owner')
+				.appendChild(host);
+		}, moveToNewForm);
+		await expect(field).not.toHaveAttribute('required', '');
+		await expect(field).not.toHaveAttribute('aria-required');
+		await expect(field).toHaveValue('Keep this');
+		await expect(host.locator('label span')).toBeHidden();
+		await expect(field).toHaveAccessibleName('Details');
+		expect(
+			await field.evaluate((field) =>
+				new FormData(field.form).get('details'),
+			),
+		).toBe('Keep this');
+		await field.evaluate((field) => {
+			field.form.elements.trigger.value = 'yes';
+			field.form.elements.trigger.dispatchEvent(
+				new Event('input', { bubbles: true }),
+			);
+		});
+		await expect(field).toHaveAttribute('required', '');
+		await expect(host.locator('label span')).toBeVisible();
+		await field.evaluate((field) => field.form.reset());
+		if (moveToNewForm) {
+			await expect(field).not.toHaveAttribute('required', '');
+			await expect(host.locator('label span')).toBeHidden();
+		} else {
+			await expect(field).toHaveAttribute('required', '');
+			await expect(host.locator('label span')).toBeVisible();
+		}
+	});
+}
+
 test('existing hints describe fields without repeating in accessible names', async ({
 	page,
 }) => {
