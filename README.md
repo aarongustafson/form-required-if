@@ -85,9 +85,12 @@ You can also use the component directly from a CDN:
 
 | Attribute            | Property            | Behavior                                                                                                                                                                |
 | -------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conditions`         | `conditions`        | OR-separated `name=value` pairs, such as `email=*                                                                                                                       |     | contact-method=phone`. `*` matches a nonempty value. Changes recompute requirements immediately after setup. |
+| `conditions`         | `conditions`        | OR-separated `name=value` pairs. `*` matches a nonempty value. Changes recompute requirements immediately after setup.                                                  |
 | `indicator`          | `indicator`         | Optional authored text or trusted HTML added to the label. Changes replace the cue immediately. Missing or empty values produce no cue.                                 |
 | `indicator-position` | `indicatorPosition` | `before` or `after` the label text. Missing or empty values use `after`; other non-`after` values currently behave as `before`. Changes reposition the cue immediately. |
+
+For example, `email=*||contact-method=phone` makes the field required when
+either the email is nonempty or the contact method is `phone`.
 
 These properties return the authored attribute string, or `null` when absent,
 not the effective default. Set `null` or `undefined` to remove an attribute.
