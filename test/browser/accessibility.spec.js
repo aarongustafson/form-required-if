@@ -95,6 +95,156 @@ for (const moveToNewForm of [false, true]) {
 	});
 }
 
+for (const listenerOrder of ['before', 'after']) {
+	test(`early refresh during reset registered ${listenerOrder} connection observes native reset completion`, async ({
+		page,
+	}) => {
+		await demo(page);
+		await page.evaluate((order) => {
+			const form = document.createElement('form');
+			form.id = 'early-api-reset';
+			form.innerHTML = `
+				<input name="trigger">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="early-reset-api">Details</label>
+					<input id="early-reset-api">
+				</form-required-if>
+			`;
+			form.elements.trigger.value = 'yes';
+			const refresh = () =>
+				form.querySelector('form-required-if').refresh();
+			if (order === 'before') form.addEventListener('reset', refresh);
+			document.body.appendChild(form);
+			if (order === 'after') form.addEventListener('reset', refresh);
+			form.reset();
+		}, listenerOrder);
+		const host = page.locator('#early-api-reset form-required-if');
+		await expect(host.locator('label span')).toBeAttached();
+		await expect
+			.poll(() => host.evaluate((host) => host.isRequired))
+			.toBe(false);
+		await expect(host.locator('input')).not.toHaveAttribute('required');
+		await expect(host.locator('input')).not.toHaveAttribute(
+			'aria-required',
+		);
+		await expect(host.locator('label span')).toBeHidden();
+	});
+
+	test(`refresh in a reset listener registered ${listenerOrder} setup retains post-reset evaluation`, async ({
+		page,
+	}) => {
+		await demo(page);
+		await page.evaluate((order) => {
+			const form = document.createElement('form');
+			form.id = 'api-reset';
+			form.innerHTML = `
+				<input name="trigger">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="reset-api">Details</label>
+					<input id="reset-api">
+				</form-required-if>
+			`;
+			if (order === 'before') {
+				form.addEventListener('reset', () =>
+					form.querySelector('form-required-if').refresh(),
+				);
+			}
+			document.body.appendChild(form);
+		}, listenerOrder);
+		const form = page.locator('#api-reset');
+		const host = form.locator('form-required-if');
+		await expect(host.locator('label span')).toBeAttached();
+		if (listenerOrder === 'after') {
+			await form.evaluate((form) => {
+				form.addEventListener('reset', () =>
+					form.querySelector('form-required-if').refresh(),
+				);
+			});
+		}
+		await form.locator('[name="trigger"]').fill('yes');
+		await expect(host.locator('input')).toHaveAttribute('required', '');
+		await form.evaluate((form) => form.reset());
+		await expect
+			.poll(() => host.evaluate((host) => host.isRequired))
+			.toBe(false);
+		await expect(host.locator('input')).not.toHaveAttribute('required');
+		await expect(host.locator('input')).not.toHaveAttribute(
+			'aria-required',
+		);
+		await expect(host.locator('label span')).toBeHidden();
+	});
+}
+
+test('required-state API commits native state before composed, value-free events', async ({
+	page,
+}) => {
+	await demo(page);
+	await page.evaluate(() => {
+		window.requiredIfEvents = [];
+		document.addEventListener('form-required-if:change', (event) => {
+			window.requiredIfEvents.push({
+				detail: event.detail,
+				bubbles: event.bubbles,
+				composed: event.composed,
+				cancelable: event.cancelable,
+				target: event.target.id,
+			});
+		});
+		const wrapper = document.createElement('div');
+		wrapper.id = 'api-shadow';
+		wrapper.attachShadow({ mode: 'open' }).innerHTML = `
+			<form>
+				<label>Trigger<input name="trigger"></label>
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="native-api">Details</label>
+					<input id="native-api" name="details">
+				</form-required-if>
+			</form>
+		`;
+		document.body.appendChild(wrapper);
+	});
+	const wrapper = page.locator('#api-shadow');
+	const host = wrapper.locator('form-required-if');
+	const trigger = wrapper.locator('[name="trigger"]');
+	const field = host.locator('input');
+	await expect(host.locator('label span')).toBeAttached();
+	expect(await host.evaluate((host) => host.isRequired)).toBe(false);
+	await trigger.fill('yes');
+	await expect(field).toHaveAttribute('required', '');
+	await expect(field).toHaveAttribute('aria-required', 'true');
+	await expect(host.locator('label span')).toBeVisible();
+	await field.focus();
+	expect(await host.evaluate((host) => host.refresh())).toBe(true);
+	await expect(field).toBeFocused();
+	expect(await field.evaluate((field) => field.validity.valueMissing)).toBe(
+		true,
+	);
+	expect(await page.evaluate(() => window.requiredIfEvents)).toEqual([
+		{
+			detail: { isRequired: true, previousIsRequired: false },
+			bubbles: true,
+			composed: true,
+			cancelable: false,
+			target: 'api-shadow',
+		},
+	]);
+	await host.evaluate((host) => {
+		const form = host.closest('form');
+		host.remove();
+		form.elements.trigger.value = '';
+		form.appendChild(host);
+	});
+	await expect(field).not.toHaveAttribute('required');
+	expect(await host.evaluate((host) => host.isRequired)).toBe(false);
+	expect(await page.evaluate(() => window.requiredIfEvents.length)).toBe(1);
+	await trigger.fill('yes');
+	await field.evaluate((field) => field.form.reset());
+	await expect
+		.poll(() => host.evaluate((host) => host.isRequired))
+		.toBe(false);
+	expect(await page.evaluate(() => window.requiredIfEvents.length)).toBe(3);
+});
+
 test('existing hints describe fields without repeating in accessible names', async ({
 	page,
 }) => {

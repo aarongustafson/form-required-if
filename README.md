@@ -11,8 +11,9 @@ Currently, HTML only supports making a field required or optional. Sometimes you
 ## TypeScript & Framework Support
 
 - Ships with `.d.ts` definitions so editors and TypeScript builds get full type information for `FormRequiredIfElement`.
-- `conditions`, `indicator`, and `indicator-position` now reflect between properties and attributes, keeping frameworks in sync with DOM state.
-- `_upgradeProperty` ensures properties set before the element is defined are captured and reflected once connected.
+- `conditions`, `indicator`, and `indicatorPosition` reflect their attributes.
+- Properties assigned before definition are replayed through their setters on connection.
+- Class-only imports don’t register the element. Importing `define.js` registers it and supplies the same element and event types.
 
 ## Demos
 
@@ -80,15 +81,85 @@ You can also use the component directly from a CDN:
 
 ## API
 
-<ul>
-  <li><code>conditions</code><br> A double pipe (||) separated list of `name`/`value` pairs. When fields with the provided `name` values are updated, the value of those fields will be compared against the values you provided (or * for anything). If any resolve to true, the field will become required, otherwise it won't be.</li>
-  <li><code>indicator</code> (optional)<br> If you include a visual indicator on the label of required fields (e.g., *), put that here. HTML is acceptable.</li>
-  <li><code>indicator-position</code> (optional)<br> "before" || "after" - Default: "after"<br> Indicates where you want the indicator placed, relative to the label.</li>
-</ul>
+### Configuration
+
+| Attribute            | Property            | Behavior                                                                                                                                                                |
+| -------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conditions`         | `conditions`        | OR-separated `name=value` pairs. `*` matches a nonempty value. Changes recompute requirements immediately after setup.                                                  |
+| `indicator`          | `indicator`         | Optional authored text or trusted HTML added to the label. Changes replace the cue immediately. Missing or empty values produce no cue.                                 |
+| `indicator-position` | `indicatorPosition` | `before` or `after` the label text. Missing or empty values use `after`; other non-`after` values currently behave as `before`. Changes reposition the cue immediately. |
+
+For example, `email=*||contact-method=phone` makes the field required when
+either the email is nonempty or the contact method is `phone`.
+
+These properties return the authored attribute string, or `null` when absent,
+not the effective default. Set `null` or `undefined` to remove an attribute.
+Use complete `name=value` pairs; a malformed condition without `=` throws
+during parsing.
+
+### State and commands
+
+`isRequired` is a read-only boolean describing the last evaluated conditional
+requirement, not native field validity. It starts as `false`, becomes current
+during the first connected animation frame, and updates on native `input` and
+`change`, reset, live `conditions` changes, and `refresh()`. While detached it
+retains its last value, which can be stale until reconnection.
+
+Call `refresh()` after changing condition values programmatically or replacing
+condition fields, the managed field, or its label. It synchronously rediscovers
+the first eligible field and containing form, clears cached condition-field
+references, and recomputes native required, ARIA, and indicator state without
+replacing field nodes or moving focus. It returns `isRequired`; `false` means
+optional, not a failed operation. Use the native field’s `checkValidity()` or
+`reportValidity()` for validation.
+
+```javascript
+const conditional = document.querySelector('form-required-if');
+document.querySelector('[name="contact-method"]').value = 'email';
+const required = conditional.refresh();
+```
+
+Calling `refresh()` before the scheduled first setup completes performs that
+setup synchronously. A disconnected call throws a `DOMException` named
+`InvalidStateError`; a connected component without an eligible field throws
+`NotFoundError`. Automatic setup without a field does not enforce a requirement.
+Adding a field later requires `refresh()` or reconnection.
+
+### Events
+
+Listen for `form-required-if:change` on the host or an ancestor. It bubbles,
+crosses enclosing shadow boundaries (`composed: true`), and is not cancelable.
+It fires after native `required`, `aria-required`, `isRequired`, and indicator
+visibility are updated.
+
+```javascript
+conditional.addEventListener('form-required-if:change', (event) => {
+	const { isRequired, previousIsRequired } = event.detail;
+	// Update application state without reading or logging entered values.
+});
+```
+
+The detail contains only those two booleans, not field references or entered
+values. Only actual requirement changes notify: interaction, deferred reset,
+live `conditions` changes, or an explicit refresh. Equivalent repeated checks
+and indicator-only updates stay silent. Initial setup and reconnection are
+silent, including setup performed by an early `refresh()` call. Native field
+events remain separate; this event does not report overall form validity.
+
+### Localization
+
+Author translated labels, instructions, and `indicator` content in your markup.
+The component has no built-in human-language UI and needs no translation
+catalog. Native validation messages come from the browser. `indicator` remains
+trusted text/HTML decoration, not a renamed message API.
 
 ## Markup Assumptions
 
-This web component assumes the fields you reference in `conditions` exist in the DOM when the component is loaded. If they don’t, they will be ignored.
+The component manages its first descendant `input` (excluding submit, image,
+and button inputs), `select`, or `textarea`. It resolves condition names in its
+containing form, or the document body when there is no containing form.
+Missing condition fields are ignored. Call `refresh()` after replacing a
+previously resolved condition field; reconnecting also clears those references.
 
 ## Implementation notes
 
@@ -208,7 +279,9 @@ native `required` and `aria-required` state while detached. On reconnection,
 the component finds its field and containing form again, evaluates the current
 conditions, and recreates the indicator with matching visibility. Moving it to
 another form uses that form’s condition fields. Reset evaluation runs in the
-next animation frame, after native values have reset.
+next animation frame, after native values have reset. Calling `refresh()` from
+a reset listener reads the values available during that listener; it preserves
+the deferred check needed after the browser finishes resetting.
 
 Treat `indicator` HTML as trusted author content: the component inserts it as
 markup, not sanitized text. Don’t put untrusted input in that attribute. Use
@@ -245,6 +318,9 @@ npm test
 
 # Run tests once
 npm run test:run
+
+# Check class-only and registration-only TypeScript consumers separately
+npm run test:types
 
 # Run tests with UI
 npm run test:ui

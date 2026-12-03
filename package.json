@@ -33,10 +33,11 @@
 			"import": "./index.js"
 		},
 		"./form-required-if.js": {
-			"import": "./form-required-if.js",
-			"types": "./form-required-if.d.ts"
+			"types": "./form-required-if.d.ts",
+			"import": "./form-required-if.js"
 		},
 		"./define.js": {
+			"types": "./define.d.ts",
 			"import": "./define.js"
 		},
 		"./custom-elements.json": "./custom-elements.json"
@@ -46,6 +47,7 @@
 		"form-required-if.js",
 		"form-required-if.d.ts",
 		"define.js",
+		"define.d.ts",
 		"index.js",
 		"custom-elements.json",
 		"README.md",
@@ -58,6 +60,7 @@
 		"test": "vitest",
 		"test:ui": "vitest --ui",
 		"test:run": "vitest run",
+		"test:types": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext test/types.ts && tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext test/registration-types.ts",
 		"test:coverage": "vitest run --coverage",
 		"test:browser": "playwright test --workers=1",
 		"preview": "node scripts/serve.js",
@@ -66,8 +69,8 @@
 		"format": "npm run format:eslint && npm run format:prettier",
 		"lint:eslint": "eslint .",
 		"format:eslint": "eslint . --fix",
-		"lint:prettier": "prettier \"**/*.{js,html,css,md,json,yml}\" --check --ignore-path .gitignore",
-		"format:prettier": "prettier \"**/*.{js,html,css,md,json,yml}\" --write --ignore-path .gitignore",
+		"lint:prettier": "prettier \"**/*.{js,ts,html,css,md,json,yml}\" --check --ignore-path .gitignore",
+		"format:prettier": "prettier \"**/*.{js,ts,html,css,md,json,yml}\" --write --ignore-path .gitignore",
 		"version": "node scripts/update-demo-versions.js && git add demo/esm.html",
 		"postversion": "git push --follow-tags"
 	},
@@ -83,6 +86,7 @@
 		"happy-dom": "^21.0.4",
 		"prettier": "^3.9.9",
 		"vitest": "^5.0.5",
+		"typescript": "^7.0.2",
 		"microlighter": "2.2.0"
 	},
 	"publishConfig": {
