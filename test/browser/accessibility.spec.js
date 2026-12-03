@@ -60,6 +60,46 @@ test('existing hints describe fields without repeating in accessible names', asy
 	await expect(page.locator('.required-message')).toHaveCount(0);
 });
 
+test('replacement required indicators preserve native validity and focus', async ({
+	page,
+}) => {
+	await demo(page);
+	const form = page.locator('form').first();
+	const trigger = form.locator('input').first();
+	const host = form.locator('form-required-if').first();
+	const field = host.locator('input').first();
+	await trigger.fill('reader@example.com');
+	await expect(field).toHaveAttribute('required', '');
+	await field.focus();
+
+	await host.evaluate((host) => {
+		host.indicator = 'Required';
+	});
+	await expect(host.locator('label span')).toBeVisible();
+	await expect(field).toHaveAccessibleName('Phone numberRequired');
+	await expect(field).toBeFocused();
+	expect(await field.evaluate((field) => field.validity.valueMissing)).toBe(
+		true,
+	);
+	await host.evaluate((host) => {
+		host.indicatorPosition = 'before';
+	});
+	await expect(host.locator('label span')).toBeVisible();
+	await expect(field).toHaveAccessibleName('RequiredPhone number');
+	await expect(field).toBeFocused();
+	await host.evaluate((host) => {
+		host.indicator = null;
+		host.indicator = '<b>Obligatoire</b>';
+	});
+	await expect(host.locator('label b')).toBeVisible();
+	await expect(field).toHaveAccessibleName('ObligatoirePhone number');
+	await trigger.fill('');
+	await expect(field).not.toHaveAttribute('required', '');
+	await expect(host.locator('label b')).toBeHidden();
+	await trigger.fill('reader@example.com');
+	await expect(host.locator('label b')).toBeVisible();
+});
+
 for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 	test(`${name}: required instructions, native validation, reset, and focus`, async ({
 		page,

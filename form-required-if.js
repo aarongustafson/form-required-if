@@ -171,11 +171,11 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__$fields = {};
 	}
 
-	__toggleIndicator() {
+	__syncIndicator() {
 		if (!this.__$indicator) {
 			return;
 		}
-		if (this.__$indicator.hidden) {
+		if (this.__is_required) {
 			this.__$indicator.hidden = false;
 			this.__$indicator.removeAttribute('aria-hidden');
 		} else {
@@ -214,7 +214,7 @@ export class FormRequiredIfElement extends HTMLElement {
 			return;
 		}
 
-		this.__toggleIndicator();
+		this.__syncIndicator();
 
 		if (this.__indicator_position === 'after') {
 			if ($label_end.nextSibling) {
@@ -242,8 +242,8 @@ export class FormRequiredIfElement extends HTMLElement {
 		}
 		this.__$field.required = true;
 		this.__$field.setAttribute('aria-required', 'true');
-		this.__toggleIndicator();
 		this.__is_required = true;
+		this.__syncIndicator();
 	}
 
 	__makeFieldOptional() {
@@ -252,8 +252,8 @@ export class FormRequiredIfElement extends HTMLElement {
 		}
 		this.__$field.required = false;
 		this.__$field.removeAttribute('aria-required');
-		this.__toggleIndicator();
 		this.__is_required = false;
+		this.__syncIndicator();
 	}
 
 	__checkIfRequired() {

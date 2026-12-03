@@ -332,6 +332,49 @@ describe('FormRequiredIfElement', () => {
 	});
 
 	describe('Visual indicator', () => {
+		it('keeps replacement indicators in sync with required state', async () => {
+			const form = createForm(`
+				<input name="trigger" value="yes">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="replacement">Details</label>
+					<input id="replacement" name="details">
+				</form-required-if>
+			`);
+			const component = form.querySelector('form-required-if');
+			const field = form.querySelector('#replacement');
+			const label = form.querySelector('label');
+			const trigger = form.querySelector('[name="trigger"]');
+			await waitFor(() => expect(field.required).toBe(true));
+
+			component.indicator = 'Required';
+			expect(label.querySelector('span').hidden).toBe(false);
+			expect(
+				label.querySelector('span').hasAttribute('aria-hidden'),
+			).toBe(false);
+			component.indicatorPosition = 'before';
+			expect(label.firstChild).toBe(label.querySelector('span'));
+			expect(label.querySelector('span').hidden).toBe(false);
+
+			component.indicator = null;
+			expect(label.querySelector('span')).toBeNull();
+			component.indicator = '<b>Required</b>';
+			expect(label.querySelector('b').hidden).toBe(false);
+
+			trigger.value = '';
+			fireEvent.input(trigger);
+			expect(field.required).toBe(false);
+			expect(label.querySelector('b').hidden).toBe(true);
+			expect(label.querySelector('b').getAttribute('aria-hidden')).toBe(
+				'true',
+			);
+			component.indicator = 'Optional-state cue';
+			expect(label.querySelector('span').hidden).toBe(true);
+			trigger.value = 'yes';
+			fireEvent.change(trigger);
+			expect(field.required).toBe(true);
+			expect(label.querySelector('span').hidden).toBe(false);
+		});
+
 		it('should add and remove text indicator', async () => {
 			const form = createForm(`
 				<input type="email" name="email" value="">
