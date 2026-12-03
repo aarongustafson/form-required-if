@@ -95,6 +95,10 @@ This web component assumes the fields you reference in `conditions` exist in the
 1. **Field markup changes.** When the field is in its required state, it will receive both the `required` and `aria-required="true"` attributes.
 1. **Required indicator.** If you include a `indicator`, it will be injected into the label at the appropriate position (before or after the label text). If your indicator is HTML, that is what will be inserted. When the value is just text, it will be injected inside a `span`. In either case, the root element of the indicator will be set to both `hidden` and `aria-hidden="true"` while the field is not required. Those will be removed when the field is in its required state.
 
+Changing `indicator` or `indicator-position` updates the indicator immediately
+and preserves its current required/optional visibility. Removing and restoring
+the indicator does not change the field’s requirement or move focus.
+
 ## Examples
 
 ### Basic Usage
