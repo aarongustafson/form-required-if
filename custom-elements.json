@@ -12,28 +12,83 @@
 					"name": "FormRequiredIfElement",
 					"tagName": "form-required-if",
 					"description": "Web component that enables fields to be required based on the value(s) of other fields.",
-					"members": [],
+					"members": [
+						{
+							"kind": "field",
+							"name": "conditions",
+							"attribute": "conditions",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"default": "null",
+							"description": "Authored OR-separated name=value conditions, null when absent. Set null or undefined to remove. Live changes clear cached condition fields and recompute. Malformed pairs without = throw."
+						},
+						{
+							"kind": "field",
+							"name": "indicator",
+							"attribute": "indicator",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"default": "null",
+							"description": "Authored text or trusted HTML indicator, null when absent. Set null or undefined to remove. Changes replace the cue live without changing required state. HTML is not sanitized."
+						},
+						{
+							"kind": "field",
+							"name": "indicatorPosition",
+							"attribute": "indicator-position",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"default": "null",
+							"description": "Authored position, null when absent. Effective default is after for missing/empty values; other non-after values place the cue before. Set null or undefined to remove. Changes reposition the cue live."
+						},
+						{
+							"kind": "field",
+							"name": "isRequired",
+							"readonly": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Last evaluated requirement, not field validity. False before setup; retained while detached. Updated on input/change, deferred reset, live conditions changes and refresh. Reconnection recomputes silently."
+						},
+						{
+							"kind": "method",
+							"name": "refresh",
+							"parameters": [],
+							"return": { "type": { "text": "boolean" } },
+							"description": "Synchronously rediscover the current native field and containing form, clear condition-field caches, and recompute required state. Returns isRequired, not native validity. Throws InvalidStateError if detached and NotFoundError if no eligible field exists. Can complete pending setup synchronously; initial setup stays silent. Repeated equivalent calls do not notify."
+						}
+					],
+					"events": [
+						{
+							"name": "form-required-if:change",
+							"type": {
+								"text": "CustomEvent<FormRequiredIfChangeDetail>"
+							},
+							"description": "Host notification after native required, aria-required, state and indicator updates. Bubbling, composed, non-cancelable. detail is { isRequired: boolean, previousIsRequired: boolean }, with no entered values or field references. Emitted only on actual requirement transitions from interaction, reset, live conditions changes or refresh; setup and reconnect are silent."
+						}
+					],
 					"attributes": [
 						{
 							"name": "conditions",
 							"description": "A double pipe (||) separated list of `name`/`value` pairs that, if true, would make this field required",
 							"type": {
-								"text": "string"
-							}
+								"text": "string | null"
+							},
+							"fieldName": "conditions"
 						},
 						{
 							"name": "indicator",
 							"description": "An optional attribute declaring the “required” indicator to be added to the label.",
 							"type": {
-								"text": "string"
-							}
+								"text": "string | null"
+							},
+							"fieldName": "indicator"
 						},
 						{
 							"name": "indicator-position",
 							"description": "Optional attribute declaring where the indicator should be placed (before or after).",
 							"type": {
-								"text": "string"
-							}
+								"text": "string | null"
+							},
+							"fieldName": "indicatorPosition"
 						}
 					],
 					"superclass": {
@@ -48,12 +103,54 @@
 					"declaration": {
 						"name": "FormRequiredIfElement"
 					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "index.js",
+			"exports": [
+				{
+					"kind": "js",
+					"name": "FormRequiredIfElement",
+					"declaration": {
+						"name": "FormRequiredIfElement",
+						"module": "form-required-if.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "defineFormRequiredIf",
+					"description": "Register the class once under tagName when a browser customElements registry exists. Returns false without a registry; otherwise true. Also called automatically by this module.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"optional": true,
+							"default": "'form-required-if'",
+							"type": { "text": "string" }
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "defineFormRequiredIf",
+					"declaration": { "name": "defineFormRequiredIf" }
 				},
 				{
 					"kind": "custom-element-definition",
 					"name": "form-required-if",
 					"declaration": {
-						"name": "FormRequiredIfElement"
+						"name": "FormRequiredIfElement",
+						"module": "form-required-if.js"
 					}
 				}
 			]

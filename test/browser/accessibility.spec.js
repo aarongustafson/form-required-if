@@ -95,6 +95,76 @@ for (const moveToNewForm of [false, true]) {
 	});
 }
 
+test('required-state API commits native state before composed, value-free events', async ({
+	page,
+}) => {
+	await demo(page);
+	await page.evaluate(() => {
+		window.requiredIfEvents = [];
+		document.addEventListener('form-required-if:change', (event) => {
+			window.requiredIfEvents.push({
+				detail: event.detail,
+				bubbles: event.bubbles,
+				composed: event.composed,
+				cancelable: event.cancelable,
+				target: event.target.id,
+			});
+		});
+		const wrapper = document.createElement('div');
+		wrapper.id = 'api-shadow';
+		wrapper.attachShadow({ mode: 'open' }).innerHTML = `
+			<form>
+				<label>Trigger<input name="trigger"></label>
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="native-api">Details</label>
+					<input id="native-api" name="details">
+				</form-required-if>
+			</form>
+		`;
+		document.body.appendChild(wrapper);
+	});
+	const wrapper = page.locator('#api-shadow');
+	const host = wrapper.locator('form-required-if');
+	const trigger = wrapper.locator('[name="trigger"]');
+	const field = host.locator('input');
+	await expect(host.locator('label span')).toBeAttached();
+	expect(await host.evaluate((host) => host.isRequired)).toBe(false);
+	await trigger.fill('yes');
+	await expect(field).toHaveAttribute('required', '');
+	await expect(field).toHaveAttribute('aria-required', 'true');
+	await expect(host.locator('label span')).toBeVisible();
+	await field.focus();
+	expect(await host.evaluate((host) => host.refresh())).toBe(true);
+	await expect(field).toBeFocused();
+	expect(await field.evaluate((field) => field.validity.valueMissing)).toBe(
+		true,
+	);
+	expect(await page.evaluate(() => window.requiredIfEvents)).toEqual([
+		{
+			detail: { isRequired: true, previousIsRequired: false },
+			bubbles: true,
+			composed: true,
+			cancelable: false,
+			target: 'api-shadow',
+		},
+	]);
+	await host.evaluate((host) => {
+		const form = host.closest('form');
+		host.remove();
+		form.elements.trigger.value = '';
+		form.appendChild(host);
+	});
+	await expect(field).not.toHaveAttribute('required');
+	expect(await host.evaluate((host) => host.isRequired)).toBe(false);
+	expect(await page.evaluate(() => window.requiredIfEvents.length)).toBe(1);
+	await trigger.fill('yes');
+	await field.evaluate((field) => field.form.reset());
+	await expect
+		.poll(() => host.evaluate((host) => host.isRequired))
+		.toBe(false);
+	expect(await page.evaluate(() => window.requiredIfEvents.length)).toBe(3);
+});
+
 test('existing hints describe fields without repeating in accessible names', async ({
 	page,
 }) => {

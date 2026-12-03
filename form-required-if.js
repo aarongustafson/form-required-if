@@ -1,3 +1,11 @@
+/** @typedef {{ isRequired: boolean, previousIsRequired: boolean }} FormRequiredIfChangeDetail */
+
+/**
+ * Enhance a native field with conditional required state; importing is class-only.
+ * @element form-required-if
+ * @fires {CustomEvent<FormRequiredIfChangeDetail>} form-required-if:change - Bubbling,
+ * composed, non-cancelable notification after a requirement change. Setup/reconnect are silent.
+ */
 export class FormRequiredIfElement extends HTMLElement {
 	static get observedAttributes() {
 		return ['conditions', 'indicator', 'indicator-position'];
@@ -11,10 +19,13 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__conditions = [];
 		this.__indicator = null;
 		this.__indicator_position = 'after';
-		this.__boundCheckIfRequired = null;
-		this.__boundResetHandler = null;
+		this.__boundCheckIfRequired = () => this.__checkIfRequired();
+		this.__boundResetHandler = this.__handleReset.bind(this);
 		this.__rafId = null;
 		this.__resetRafId = null;
+		this.__is_required = false;
+		this.__connectedReady = false;
+		this.__needsSync = false;
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -78,6 +89,43 @@ export class FormRequiredIfElement extends HTMLElement {
 		}
 	}
 
+	/** Last evaluated requirement; retained while detached, initially false. */
+	get isRequired() {
+		return this.__is_required;
+	}
+
+	/**
+	 * Rediscover the field and form, then synchronously recompute required state.
+	 * @returns {boolean} Whether the managed field is required, not its validity.
+	 * @throws {DOMException} InvalidStateError if detached; NotFoundError if no field exists.
+	 */
+	refresh() {
+		if (!this.isConnected) {
+			throw new DOMException(
+				'Connect form-required-if before calling refresh().',
+				'InvalidStateError',
+			);
+		}
+		const field = this.__findField();
+		if (!field) {
+			throw new DOMException(
+				'form-required-if requires an input, select, or textarea.',
+				'NotFoundError',
+			);
+		}
+		const emitChanges = this.__connectedReady;
+		this.__cancelPendingWork();
+		this.__bindField(field);
+		this.__checkIfRequired(emitChanges);
+		return this.isRequired;
+	}
+
+	__findField() {
+		return this.querySelector(
+			'input:not([type=submit],[type=image],[type=button]),select,textarea',
+		);
+	}
+
 	__upgradeProperty(prop) {
 		if (Object.prototype.hasOwnProperty.call(this, prop)) {
 			const value = this[prop];
@@ -90,37 +138,32 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__upgradeProperty('conditions');
 		this.__upgradeProperty('indicator');
 		this.__upgradeProperty('indicatorPosition');
-		// Use requestAnimationFrame for better performance than setTimeout
 		this.__rafId = requestAnimationFrame(() => {
 			this.__rafId = null;
 			if (!this.isConnected) {
 				return;
 			}
-			this.__$field = this.querySelector(
-				'input:not([type=submit],[type=image],[type=button]),select,textarea',
-			);
-			this.__$form = this.closest('form') || document.body;
-			// Reconcile both native and ARIA state on every connection.
-			this.__is_required = null;
-
-			// Cache parsed conditions instead of splitting on every check
-			const conditionsAttr = this.conditions;
-			this.__conditions =
-				FormRequiredIfElement.__parseConditions(conditionsAttr);
-			this.__$fields = {};
-
-			// Cache attributes
-			this.__indicator = this.indicator;
-			this.__indicator_position = this.indicatorPosition || 'after';
-			this.__$indicator = null;
-			this.__$indicator_placeholder = null;
-
-			// Bind methods once for reuse
-			this.__boundCheckIfRequired = this.__checkIfRequired.bind(this);
-			this.__boundResetHandler = this.__handleReset.bind(this);
-
-			this.__init();
+			this.__bindField(this.__findField());
+			this.__checkIfRequired(false);
 		});
+	}
+
+	__bindField(field) {
+		this.__removeObservers();
+		this.__$indicator?.remove();
+		this.__$indicator = null;
+		this.__$field = field;
+		this.__$form = this.closest('form') || document.body;
+		this.__conditions = FormRequiredIfElement.__parseConditions(
+			this.conditions,
+		);
+		this.__$fields = {};
+		this.__indicator = this.indicator;
+		this.__indicator_position = this.indicatorPosition || 'after';
+		this.__needsSync = true;
+		this.__connectedReady = Boolean(field);
+		this.__addObservers();
+		this.__prepareIndicator();
 	}
 
 	__addObservers() {
@@ -153,7 +196,17 @@ export class FormRequiredIfElement extends HTMLElement {
 	}
 
 	disconnectedCallback() {
-		// Clean up event listeners when component is removed
+		this.__cancelPendingWork();
+		this.__removeObservers();
+		this.__$indicator?.remove();
+		this.__$indicator = null;
+		this.__$field = null;
+		this.__$form = null;
+		this.__$fields = {};
+		this.__connectedReady = false;
+	}
+
+	__cancelPendingWork() {
 		if (this.__rafId !== null) {
 			cancelAnimationFrame(this.__rafId);
 			this.__rafId = null;
@@ -162,9 +215,9 @@ export class FormRequiredIfElement extends HTMLElement {
 			cancelAnimationFrame(this.__resetRafId);
 			this.__resetRafId = null;
 		}
-		if (this.__$indicator && this.__$indicator.parentNode) {
-			this.__$indicator.parentNode.removeChild(this.__$indicator);
-		}
+	}
+
+	__removeObservers() {
 		if (this.__$form) {
 			this.__$form.removeEventListener(
 				'reset',
@@ -182,9 +235,6 @@ export class FormRequiredIfElement extends HTMLElement {
 				false,
 			);
 		}
-		this.__$field = null;
-		this.__$form = null;
-		this.__$fields = {};
 	}
 
 	__syncIndicator() {
@@ -272,7 +322,10 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__syncIndicator();
 	}
 
-	__checkIfRequired() {
+	__checkIfRequired(emitChanges = this.__connectedReady) {
+		if (!this.__$field) {
+			return;
+		}
 		let should_be_required = false;
 
 		// Use for loop instead of forEach for better performance
@@ -302,20 +355,27 @@ export class FormRequiredIfElement extends HTMLElement {
 			}
 		}
 
-		// Only update if state changed
-		if (should_be_required !== this.__is_required) {
+		const previousIsRequired = this.isRequired;
+		if (should_be_required !== previousIsRequired || this.__needsSync) {
+			this.__needsSync = false;
 			if (should_be_required) {
 				this.__makeFieldRequired();
 			} else {
 				this.__makeFieldOptional();
 			}
 		}
-	}
-
-	__init() {
-		this.__addObservers();
-		this.__prepareIndicator();
-		this.__checkIfRequired();
+		if (emitChanges && should_be_required !== previousIsRequired) {
+			this.dispatchEvent(
+				new CustomEvent('form-required-if:change', {
+					bubbles: true,
+					composed: true,
+					detail: {
+						isRequired: should_be_required,
+						previousIsRequired,
+					},
+				}),
+			);
+		}
 	}
 
 	// Static utility methods
