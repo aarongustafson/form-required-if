@@ -328,6 +328,8 @@ for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 		await field.fill(
 			name === 'index.html' ? '1234567' : 'reader@example.com',
 		);
+		await expect(field).toHaveAttribute('required', '');
+		await expect(host.locator('label span')).toBeVisible();
 		await host.evaluate((host) => {
 			window.tabsSnapshot = {
 				field: host.querySelector('input'),
