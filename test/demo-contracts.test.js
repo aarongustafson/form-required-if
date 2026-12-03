@@ -5,6 +5,50 @@ import { describe, expect, it } from 'vitest';
 const read = (path) => readFile(resolve(process.cwd(), path), 'utf8');
 
 describe('demo and publishing contracts', () => {
+	it('authors permanent Code-first tab hosts and stable example anchors on every full page', async () => {
+		for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
+			const template = document.createElement('template');
+			template.innerHTML = await read(`demo/${name}`);
+			const page = template.content;
+			expect(
+				page.querySelector('#demo-tabs-controls button'),
+				name,
+			).not.toBeNull();
+			expect(
+				page.querySelector('#demo-tabs-status'),
+				name,
+			).not.toBeNull();
+			const ids = [...page.querySelectorAll('[id]')].map(
+				(node) => node.id,
+			);
+			expect(new Set(ids).size, name).toBe(ids.length);
+			for (const pair of page.querySelectorAll('.code-demo-pair')) {
+				expect(pair.closest('.demo-section').id, name).not.toBe('');
+				const host = pair.querySelector(
+					':scope > tabbed-interface[data-demo-tabs]',
+				);
+				expect(host, name).not.toBeNull();
+				expect(host.getAttribute('presentation'), name).toBe('linear');
+				for (const kind of ['code', 'live']) {
+					expect(
+						host.querySelector(
+							`:scope > [data-demo-tab="${kind}"][hidden]`,
+						),
+						name,
+					).not.toBeNull();
+				}
+				expect(
+					host.querySelector(':scope > micro-lighter'),
+					name,
+				).not.toBeNull();
+				expect(
+					host.querySelector(':scope > .demo'),
+					name,
+				).not.toBeNull();
+			}
+		}
+	});
+
 	it('trims block-edge margins inside demo sections', async () => {
 		const styles = await read('demo/demo-shell.css');
 		expect(styles).toMatch(
