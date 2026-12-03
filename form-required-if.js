@@ -114,7 +114,10 @@ export class FormRequiredIfElement extends HTMLElement {
 			);
 		}
 		const emitChanges = this.__connectedReady;
-		this.__cancelPendingWork();
+		if (this.__rafId !== null) {
+			cancelAnimationFrame(this.__rafId);
+			this.__rafId = null;
+		}
 		this.__bindField(field);
 		this.__checkIfRequired(emitChanges);
 		return this.isRequired;
@@ -149,11 +152,16 @@ export class FormRequiredIfElement extends HTMLElement {
 	}
 
 	__bindField(field) {
-		this.__removeObservers();
+		const form = this.closest('form') || document.body;
+		const formChanged = form !== this.__$form;
+		// Rebinding on the same form can skip a listener during reset dispatch.
+		if (formChanged) {
+			this.__removeObservers();
+		}
 		this.__$indicator?.remove();
 		this.__$indicator = null;
 		this.__$field = field;
-		this.__$form = this.closest('form') || document.body;
+		this.__$form = form;
 		this.__conditions = FormRequiredIfElement.__parseConditions(
 			this.conditions,
 		);
@@ -162,7 +170,9 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__indicator_position = this.indicatorPosition || 'after';
 		this.__needsSync = true;
 		this.__connectedReady = Boolean(field);
-		this.__addObservers();
+		if (formChanged) {
+			this.__addObservers();
+		}
 		this.__prepareIndicator();
 	}
 

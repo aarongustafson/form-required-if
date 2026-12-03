@@ -276,7 +276,9 @@ native `required` and `aria-required` state while detached. On reconnection,
 the component finds its field and containing form again, evaluates the current
 conditions, and recreates the indicator with matching visibility. Moving it to
 another form uses that form’s condition fields. Reset evaluation runs in the
-next animation frame, after native values have reset.
+next animation frame, after native values have reset. Calling `refresh()` from
+a reset listener reads the values available during that listener; it preserves
+the deferred check needed after the browser finishes resetting.
 
 Treat `indicator` HTML as trusted author content: the component inserts it as
 markup, not sanitized text. Don’t put untrusted input in that attribute. Use
