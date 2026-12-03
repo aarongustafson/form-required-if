@@ -141,6 +141,8 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__upgradeProperty('conditions');
 		this.__upgradeProperty('indicator');
 		this.__upgradeProperty('indicatorPosition');
+		this.__$form = this.closest('form') || document.body;
+		this.__addObservers();
 		this.__rafId = requestAnimationFrame(() => {
 			this.__rafId = null;
 			if (!this.isConnected) {

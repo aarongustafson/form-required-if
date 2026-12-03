@@ -96,6 +96,40 @@ for (const moveToNewForm of [false, true]) {
 }
 
 for (const listenerOrder of ['before', 'after']) {
+	test(`early refresh during reset registered ${listenerOrder} connection observes native reset completion`, async ({
+		page,
+	}) => {
+		await demo(page);
+		await page.evaluate((order) => {
+			const form = document.createElement('form');
+			form.id = 'early-api-reset';
+			form.innerHTML = `
+				<input name="trigger">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="early-reset-api">Details</label>
+					<input id="early-reset-api">
+				</form-required-if>
+			`;
+			form.elements.trigger.value = 'yes';
+			const refresh = () =>
+				form.querySelector('form-required-if').refresh();
+			if (order === 'before') form.addEventListener('reset', refresh);
+			document.body.appendChild(form);
+			if (order === 'after') form.addEventListener('reset', refresh);
+			form.reset();
+		}, listenerOrder);
+		const host = page.locator('#early-api-reset form-required-if');
+		await expect(host.locator('label span')).toBeAttached();
+		await expect
+			.poll(() => host.evaluate((host) => host.isRequired))
+			.toBe(false);
+		await expect(host.locator('input')).not.toHaveAttribute('required');
+		await expect(host.locator('input')).not.toHaveAttribute(
+			'aria-required',
+		);
+		await expect(host.locator('label span')).toBeHidden();
+	});
+
 	test(`refresh in a reset listener registered ${listenerOrder} setup retains post-reset evaluation`, async ({
 		page,
 	}) => {
