@@ -14,6 +14,7 @@ export class FormRequiredIfElement extends HTMLElement {
 		this.__boundCheckIfRequired = null;
 		this.__boundResetHandler = null;
 		this.__rafId = null;
+		this.__resetRafId = null;
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -92,11 +93,15 @@ export class FormRequiredIfElement extends HTMLElement {
 		// Use requestAnimationFrame for better performance than setTimeout
 		this.__rafId = requestAnimationFrame(() => {
 			this.__rafId = null;
+			if (!this.isConnected) {
+				return;
+			}
 			this.__$field = this.querySelector(
 				'input:not([type=submit],[type=image],[type=button]),select,textarea',
 			);
 			this.__$form = this.closest('form') || document.body;
-			this.__is_required = false;
+			// Reconcile both native and ARIA state on every connection.
+			this.__is_required = null;
 
 			// Cache parsed conditions instead of splitting on every check
 			const conditionsAttr = this.conditions;
@@ -136,8 +141,15 @@ export class FormRequiredIfElement extends HTMLElement {
 	}
 
 	__handleReset() {
-		// Use requestAnimationFrame instead of setTimeout for better performance
-		requestAnimationFrame(this.__boundCheckIfRequired);
+		if (this.__resetRafId !== null) {
+			cancelAnimationFrame(this.__resetRafId);
+		}
+		this.__resetRafId = requestAnimationFrame(() => {
+			this.__resetRafId = null;
+			if (this.isConnected) {
+				this.__checkIfRequired();
+			}
+		});
 	}
 
 	disconnectedCallback() {
@@ -145,6 +157,10 @@ export class FormRequiredIfElement extends HTMLElement {
 		if (this.__rafId !== null) {
 			cancelAnimationFrame(this.__rafId);
 			this.__rafId = null;
+		}
+		if (this.__resetRafId !== null) {
+			cancelAnimationFrame(this.__resetRafId);
+			this.__resetRafId = null;
 		}
 		if (this.__$indicator && this.__$indicator.parentNode) {
 			this.__$indicator.parentNode.removeChild(this.__$indicator);

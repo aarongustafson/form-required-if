@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, getByRole, fireEvent, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 
@@ -457,6 +457,25 @@ describe('FormRequiredIfElement', () => {
 	});
 
 	describe('Form reset handling', () => {
+		it('cancels reset evaluation when disconnected', async () => {
+			const form = createForm(`
+				<input name="trigger" value="yes">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="pending-reset">Details</label>
+					<input id="pending-reset">
+				</form-required-if>
+			`);
+			const component = form.querySelector('form-required-if');
+			const check = vi.spyOn(component, '__checkIfRequired');
+			await waitFor(() => expect(component.__$field.required).toBe(true));
+			check.mockClear();
+			form.reset();
+			component.remove();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(check).not.toHaveBeenCalled();
+			check.mockRestore();
+		});
+
 		it('should re-evaluate conditions on form reset', async () => {
 			const form = createForm(`
 				<input type="email" name="email" value="">
@@ -486,6 +505,73 @@ describe('FormRequiredIfElement', () => {
 			await waitFor(() => {
 				expect(testField.required).toBe(false);
 			});
+		});
+	});
+
+	describe('Reconnection', () => {
+		it('synchronizes semantics when the field is already natively required', async () => {
+			const form = createForm(`
+				<input name="trigger" value="yes">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="native-required">Details</label>
+					<input id="native-required" required>
+				</form-required-if>
+			`);
+			const field = form.querySelector('#native-required');
+			await waitFor(() =>
+				expect(field.getAttribute('aria-required')).toBe('true'),
+			);
+			expect(form.querySelector('label span').hidden).toBe(false);
+		});
+
+		it('reconciles retained required state with changed detached conditions', async () => {
+			const form = createForm(`
+				<input name="trigger" value="yes">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="reconnected">Details</label>
+					<input id="reconnected" name="details" value="Keep this">
+				</form-required-if>
+			`);
+			const component = form.querySelector('form-required-if');
+			const field = form.querySelector('#reconnected');
+			const trigger = form.querySelector('[name="trigger"]');
+			await waitFor(() => expect(field.required).toBe(true));
+			component.remove();
+			expect(field.required).toBe(true);
+			trigger.value = '';
+			form.appendChild(component);
+			await waitFor(() => expect(field.required).toBe(false));
+			expect(field.hasAttribute('aria-required')).toBe(false);
+			expect(component.querySelector('label span').hidden).toBe(true);
+			expect(component.querySelector('input')).toBe(field);
+			expect(field.value).toBe('Keep this');
+			trigger.value = 'yes';
+			fireEvent.input(trigger);
+			expect(field.required).toBe(true);
+			expect(component.querySelector('label span').hidden).toBe(false);
+		});
+
+		it('keeps a still-required indicator visible through repeated reconnects', async () => {
+			const form = createForm(`
+				<input name="trigger" value="yes">
+				<form-required-if conditions="trigger=yes" indicator="*">
+					<label for="retained">Details</label>
+					<input id="retained">
+				</form-required-if>
+			`);
+			const component = form.querySelector('form-required-if');
+			await waitFor(() => expect(component.__$field.required).toBe(true));
+			for (let i = 0; i < 3; i++) {
+				component.remove();
+				form.appendChild(component);
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				expect(component.querySelectorAll('label span')).toHaveLength(
+					1,
+				);
+				expect(component.querySelector('label span').hidden).toBe(
+					false,
+				);
+			}
 		});
 	});
 
