@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { test, expect } from '@playwright/test';
-import { configureDemoTabs } from './tabs-fixture.js';
 
 const source = await readFile(
 	new URL('../../form-required-if.js', import.meta.url),
@@ -32,7 +31,6 @@ for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 			);
 			try {
 				const page = await context.newPage();
-				await configureDemoTabs(page);
 				await page.route('https://esm.sh/**', (route) =>
 					route.fulfill({
 						contentType: 'text/javascript',

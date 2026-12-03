@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { measurements, palettes, substitute } from './palettes.js';
 import { expectNativeFocus, readDemoStyles } from './demo-fixture.js';
-import { configureDemoTabs, expectLinearDemo } from './tabs-fixture.js';
 
 const read = (path) =>
 	readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -10,7 +9,6 @@ const source = await read('form-required-if.js');
 const definition = await read('define.js');
 
 async function demo(page, name = 'index.html') {
-	await configureDemoTabs(page);
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
@@ -35,7 +33,6 @@ async function demo(page, name = 'index.html') {
 			),
 		)
 		.toBe(true);
-	await expectLinearDemo(page);
 }
 
 for (const moveToNewForm of [false, true]) {
@@ -314,75 +311,6 @@ test('replacement required indicators preserve native validity and focus', async
 });
 
 for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
-	test(`${name}: switching demo tabs retains required state, indicator nodes and entered values`, async ({
-		page,
-	}) => {
-		await demo(page, name);
-		const pair = page.locator('.code-demo-pair').first();
-		const form = pair.locator('form');
-		const trigger = form.locator('input, select').first();
-		const host = form.locator('form-required-if');
-		const field = host.locator('input');
-		if (name === 'index.html') await trigger.fill('reader@example.com');
-		else await trigger.selectOption('email');
-		await field.fill(
-			name === 'index.html' ? '1234567' : 'reader@example.com',
-		);
-		await host.evaluate((host) => {
-			window.tabsSnapshot = {
-				field: host.querySelector('input'),
-				indicator: host.querySelector('label span'),
-				changes: 0,
-			};
-			host.addEventListener('form-required-if:change', () => {
-				window.tabsSnapshot.changes++;
-			});
-		});
-		const toggle = page.getByRole('button', {
-			name: 'Use tabs for examples',
-			exact: true,
-		});
-		await toggle.click();
-		await expect(
-			pair.getByRole('tab', { name: 'Code', exact: true }),
-		).toHaveAttribute('aria-selected', 'true');
-		await pair.getByRole('tab', { name: 'Code', exact: true }).focus();
-		await page.keyboard.press('ArrowRight');
-		await page.keyboard.press('Enter');
-		await expect(field).toBeVisible();
-		await field.focus();
-		await expect(field).toBeFocused();
-		await toggle.click();
-		await expectLinearDemo(page);
-		await toggle.click();
-		await pair
-			.getByRole('tab', { name: 'Live example', exact: true })
-			.click();
-		expect(
-			await host.evaluate((host) => ({
-				sameField:
-					host.querySelector('input') === window.tabsSnapshot.field,
-				sameIndicator:
-					host.querySelector('label span') ===
-					window.tabsSnapshot.indicator,
-				changes: window.tabsSnapshot.changes,
-				required: host.isRequired,
-				valid: host.querySelector('input').checkValidity(),
-			})),
-		).toEqual({
-			sameField: true,
-			sameIndicator: true,
-			changes: 0,
-			required: true,
-			valid: true,
-		});
-		await expect(field).toHaveValue(
-			name === 'index.html' ? '1234567' : 'reader@example.com',
-		);
-		await form.evaluate((form) => form.reset());
-		await expect(field).not.toHaveAttribute('required', '');
-	});
-
 	test(`${name}: required instructions, native validation, reset, and focus`, async ({
 		page,
 	}) => {
@@ -545,7 +473,7 @@ test('all 19 study palettes retain reading, required-theme, field, and button co
 			expect(result.text, selector).toBeGreaterThanOrEqual(4.5);
 			expect(result.boundary, selector).toBeGreaterThanOrEqual(3);
 		}
-		for (const button of await page.locator('button:visible').all()) {
+		for (const button of await page.locator('button').all()) {
 			for (const hover of [false, true]) {
 				if (hover) await button.hover();
 				const result = await measurements(button);
@@ -597,7 +525,7 @@ for (const colorScheme of ['light', 'dark']) {
 		expect(
 			(await measurements(page.locator('code').first())).text,
 		).toBeGreaterThanOrEqual(4.5);
-		for (const button of await page.locator('button:visible').all()) {
+		for (const button of await page.locator('button').all()) {
 			for (const hover of [false, true]) {
 				if (hover) await button.hover();
 				expect(

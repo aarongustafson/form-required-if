@@ -1,18 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { substitute } from './palettes.js';
 import { readDemoStyles } from './demo-fixture.js';
-import { configureDemoTabs, expectLinearDemo } from './tabs-fixture.js';
 
 test('forced-color rules restore solid field/button backplates without gradients', async ({
 	page,
 }) => {
-	await configureDemoTabs(page);
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
 	);
 	await page.goto('/demo/index.html');
-	await expectLinearDemo(page);
 	const css = await readDemoStyles();
 	await page
 		.locator('link[rel="stylesheet"]')
