@@ -218,11 +218,7 @@ it('reports a completed-run cancellation conflict without claiming acceptance', 
 	expect(f.log).toHaveBeenCalledWith(expect.stringContaining('completed'));
 });
 
-it('confines write permission and execution to the trusted cleanup workflow', () => {
-	const workflow = readFileSync(
-		'.github/workflows/cancel-obsolete-ci.yml',
-		'utf8',
-	).replace(/\r\n/g, '\n');
+function expectCleanupPolicy(workflow, verification) {
 	expect(workflow).toContain(
 		'    workflow_run:\n        workflows: [CI]\n        types: [requested]',
 	);
@@ -230,17 +226,125 @@ it('confines write permission and execution to the trusted cleanup workflow', ()
 	expect(workflow).toMatch(
 		/^ {8}permissions:\n {12}contents: read\n {12}actions: write\n {12}pull-requests: read$/m,
 	);
-	expect(workflow).toContain(
-		'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803',
+	const steps = workflow.split(/(?=^ {12}- )/m);
+	const checkout = steps.find((step) =>
+		/^ {12}- uses: actions\/checkout@d23441a48e516b6c34aea4fa41551a30e30af803(?: #.*)?$/m.test(
+			step,
+		),
 	);
-	expect(workflow).toContain('ref: ${{ github.sha }}');
-	expect(workflow).toContain('persist-credentials: false');
-	expect(workflow).toContain(
-		'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd',
+	expect(checkout).toBeDefined();
+	const checkoutInputs = checkout.match(/^ {14}with:\n(?: {18}.*\n)*/m)?.[0];
+	expect(checkoutInputs).toBeDefined();
+	expect(checkoutInputs).toMatch(/^ {18}ref: \$\{\{ github\.sha \}\}$/m);
+	expect(checkoutInputs).toMatch(/^ {18}persist-credentials: false$/m);
+	const action = steps.find((step) =>
+		/^ {12}- uses: actions\/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd(?: #.*)?$/m.test(
+			step,
+		),
+	);
+	expect(action).toBeDefined();
+	const inputs = action.match(/^ {14}with:\n(?: {18,}.*\n)*/m)?.[0];
+	expect(inputs).toBeDefined();
+	const script = inputs.match(/^ {18}script: \|\n(?: {22,}.*\n)*/m)?.[0];
+	expect(script).toBeDefined();
+	expect(script).toMatch(
+		/const \{ cancelObsoleteCi \} = await import\(\s*`\$\{process\.env\.GITHUB_WORKSPACE\}\/scripts\/cancel-obsolete-ci\.js`\s*\);/,
+	);
+	expect(script).toMatch(
+		/^ {22}await cancelObsoleteCi\(\{ github, context, log: core\.info \}\);$/m,
 	);
 	expect(workflow).not.toMatch(
 		/pull_request_target:|download-artifact|cache@|npm ci/,
 	);
-	const verification = readFileSync('.github/workflows/ci.yml', 'utf8');
-	expect(verification).not.toMatch(/actions: write|pull_request_target:/);
+	expect(verification).not.toMatch(
+		/actions:\s*write\b|permissions:\s*["']?write-all\b|pull_request_target:/,
+	);
+}
+
+function cleanupWorkflow() {
+	return readFileSync(
+		'.github/workflows/cancel-obsolete-ci.yml',
+		'utf8',
+	).replace(/\r\n/g, '\n');
+}
+
+it('confines write permission and execution to the trusted cleanup workflow', () => {
+	expectCleanupPolicy(
+		cleanupWorkflow(),
+		readFileSync('.github/workflows/ci.yml', 'utf8'),
+	);
 });
+
+it.each(['ref: ${{ github.sha }}', 'persist-credentials: false'])(
+	'rejects checkout protection displaced to another step: %s',
+	(setting) => {
+		const workflow = cleanupWorkflow()
+			.replace(`                  ${setting}\n`, '')
+			.concat(
+				`            - name: Unrelated step\n              run: echo harmless\n              with:\n                  ${setting}\n`,
+			);
+		expect(() =>
+			expectCleanupPolicy(
+				workflow,
+				readFileSync('.github/workflows/ci.yml', 'utf8'),
+			),
+		).toThrow();
+	},
+);
+
+it.each(['import', 'call', 'script block'])(
+	'rejects a cleanup action missing its controller %s',
+	(missing) => {
+		const original = cleanupWorkflow();
+		const script = original.slice(
+			original.indexOf('                  script: |'),
+		);
+		const workflow =
+			missing === 'import'
+				? original.replace(
+						/const \{ cancelObsoleteCi \} = await import\([\s\S]*?\);/,
+						'const cancelObsoleteCi = async () => {};',
+					)
+				: missing === 'call'
+					? original.replace(
+							'await cancelObsoleteCi({ github, context, log: core.info });',
+							'core.info("No cleanup");',
+						)
+					: original.replace(
+							script,
+							'                  script: core.info("No cleanup");\n',
+						) +
+						'            - name: Unrelated step\n              run: |\n' +
+						script;
+		expect(() =>
+			expectCleanupPolicy(
+				workflow,
+				readFileSync('.github/workflows/ci.yml', 'utf8'),
+			),
+		).toThrow();
+	},
+);
+
+it.each(['workflow', 'job'])(
+	'rejects verification write-all permission at %s scope',
+	(scope) => {
+		const original = readFileSync(
+			'.github/workflows/ci.yml',
+			'utf8',
+		).replace(/\r\n/g, '\n');
+		const verification =
+			scope === 'workflow'
+				? original.replace(
+						/^permissions:\n(?:[ \t].*\n|\n)*/m,
+						'permissions: write-all\n',
+					)
+				: original.replace(
+						'    test:\n',
+						'    test:\n        permissions: write-all\n',
+					);
+		expect(verification).not.toBe(original);
+		expect(() =>
+			expectCleanupPolicy(cleanupWorkflow(), verification),
+		).toThrow();
+	},
+);
