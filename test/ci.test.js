@@ -63,7 +63,7 @@ function expectConcurrencyPolicy(workflow) {
 	expect(concurrency).toBeDefined();
 	const settings = concurrency.split('\n');
 	expect(settings).toContain(
-		"    group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft && 'draft' || 'full' }}",
+		"    group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}-${{ github.sha }}-${{ github.event.pull_request.draft && 'draft' || 'full' }}",
 	);
 	expect(settings).toContain(
 		"    cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
