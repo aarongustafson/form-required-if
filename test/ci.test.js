@@ -1,13 +1,27 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { readWorkflow } from './workflow.js';
+
+vi.mock('node:fs', async (importOriginal) => {
+	const fs = await importOriginal();
+	return { ...fs, readFileSync: vi.fn(fs.readFileSync) };
+});
 
 const pullRequestEvent = (event) =>
 	new RegExp(`(?:\\[|,)\\s*${event}\\s*(?=,|\\])`);
 const draftJobGate =
 	/^ {8}if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft$/m;
 
+function jobBody(workflow, name) {
+	const body = workflow
+		.split(new RegExp(`^    ${name}:\\s*$`, 'm'))[1]
+		?.split(/^    [\w-]+:\s*$/m)[0];
+	expect(body, name).toBeDefined();
+	return body;
+}
+
 it('runs CI for pull requests targeting any branch, including stacked PRs', () => {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	const workflow = readWorkflow();
 	const trigger = workflow.match(
 		/^ {4}pull_request:([^\n]*(?:\n {8}[^\n]*)*)/m,
 	);
@@ -24,36 +38,46 @@ it('runs CI for pull requests targeting any branch, including stacked PRs', () =
 		expect(trigger[1]).toMatch(pullRequestEvent(event));
 });
 
-it('keeps draft checks small without dropping full ready, main, or manual checks', () => {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+function expectDraftPolicy(workflow) {
 	const triggers = workflow.match(/^on:\n(?:[ \t].*\n|\n)*/m)?.[0];
 	expect(triggers).toBeDefined();
 	expect(triggers).toMatch(/^ {4}push:\n {8}branches: \[main\]$/m);
 	expect(triggers).toMatch(/^ {4}workflow_dispatch:$/m);
-	expect(workflow).toContain(
+	const testJob = jobBody(workflow, 'test');
+	expect(testJob).not.toMatch(/^ {8}if:/m);
+	expect(testJob).toContain(
 		`node-version: \${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.draft && '["24.x"]' || '["22.x", "24.x", "26.x"]') }}`,
 	);
 	const jobs = ['browser'];
 	if (workflow.includes('\n    npm-12:\n')) jobs.push('npm-12');
 	for (const job of jobs) {
-		const body = workflow
-			.split(new RegExp(`^    ${job}:\\s*$`, 'm'))[1]
-			?.split(/^    [\w-]+:\s*$/m)[0];
+		const body = jobBody(workflow, job);
 		expect(body, job).toMatch(draftJobGate);
 	}
-	expect(workflow).toContain(
-		"group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}",
+}
+
+function expectConcurrencyPolicy(workflow) {
+	const concurrency = workflow.match(
+		/^concurrency:\n(?:[ \t].*\n|\n)*/m,
+	)?.[0];
+	expect(concurrency).toBeDefined();
+	const settings = concurrency.split('\n');
+	expect(settings).toContain(
+		"    group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft && 'draft' || 'full' }}",
 	);
-	expect(workflow).toContain(
-		"cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+	expect(settings).toContain(
+		"    cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
 	);
+}
+
+it('keeps draft checks small without dropping full ready, main, or manual checks', () => {
+	const workflow = readWorkflow();
+	expectDraftPolicy(workflow);
+	expectConcurrencyPolicy(workflow);
 });
 
-it('runs lint once and uses coverage instead of a duplicate unit run', () => {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
-	const testJob = workflow
-		.split(/^    test:\s*$/m)[1]
-		.split(/^    [\w-]+:\s*$/m)[0];
+function expectUnitPolicy(workflow) {
+	const testJob = jobBody(workflow, 'test');
 	expect(testJob).toMatch(
 		/name: Run linter\n\s+if: matrix\.node-version == '24\.x'\n\s+run: npm run lint/,
 	);
@@ -67,21 +91,78 @@ it('runs lint once and uses coverage instead of a duplicate unit run', () => {
 	expect(testJob).toMatch(/^ {12}fail-fast: false$/m);
 	const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
 	if (Object.hasOwn(scripts, 'test:types')) {
-		expect(testJob).toMatch(/^ {14}run: npm run test:types$/m);
+		const typeStep = testJob
+			.split(/(?=^ {12}- )/m)
+			.find((step) => /^ {14}run: npm run test:types$/m.test(step));
+		expect(typeStep).toBeDefined();
+		expect(typeStep).not.toMatch(/^ {12}(?:- | {2})if:/m);
 		expect(testJob.indexOf('run: npm run test:coverage')).toBeLessThan(
 			testJob.indexOf('run: npm run test:types'),
 		);
 	}
+}
+
+it('runs lint once and uses coverage instead of a duplicate unit run', () => {
+	expectUnitPolicy(readWorkflow());
 });
 
+it('keeps draft and full verification in separate concurrency groups', () => {
+	const workflow = readWorkflow();
+	expect(workflow).toContain(
+		"}}-${{ github.event.pull_request.draft && 'draft' || 'full' }}",
+	);
+});
+
+it('checks the same policies on a CRLF checkout', () => {
+	const crlf = readWorkflow().replace(/\r?\n/g, '\r\n');
+	vi.mocked(readFileSync).mockReturnValueOnce(crlf);
+	const workflow = readWorkflow();
+	expectDraftPolicy(workflow);
+	expectConcurrencyPolicy(workflow);
+	expectUnitPolicy(workflow);
+});
+
+it('rejects a unit job guarded against draft PRs', () => {
+	const workflow = readWorkflow().replace(
+		'    test:\n',
+		"    test:\n        if: github.event_name != 'pull_request' || !github.event.pull_request.draft\n",
+	);
+	expect(() => expectDraftPolicy(workflow)).toThrow();
+});
+
+it('rejects concurrency moved from the workflow to the unit job', () => {
+	const workflow = readWorkflow();
+	const concurrency = workflow.match(/^concurrency:\n(?:[ \t].*\n|\n)*/m)[0];
+	const moved = workflow
+		.replace(concurrency, '')
+		.replace(
+			'    test:\n',
+			'    test:\n' + concurrency.replace(/^(?=\S| )/gm, '        '),
+		);
+	expect(() => expectConcurrencyPolicy(moved)).toThrow();
+});
+
+it.each(['before', 'after'])(
+	'rejects a conditional type step with the condition %s its command',
+	(position) => {
+		const command = '              run: npm run test:types\n';
+		const condition = "              if: matrix.node-version != '24.x'\n";
+		const workflow = readWorkflow().replace(
+			command,
+			position === 'before' ? condition + command : command + condition,
+		);
+		expect(() => expectUnitPolicy(workflow)).toThrow();
+	},
+);
+
 it('does not mistake reopened for the opened event', () => {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	const workflow = readWorkflow();
 	const withoutOpened = workflow.replace(/^\s+opened,\r?\n/m, '');
 	expect(withoutOpened).not.toMatch(pullRequestEvent('opened'));
 });
 
 it('does not mistake a step-level draft guard for a job-level guard', () => {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	const workflow = readWorkflow();
 	const body = workflow
 		.split(/^    browser:\s*$/m)[1]
 		.split(/^    [\w-]+:\s*$/m)[0];

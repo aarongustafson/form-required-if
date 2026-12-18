@@ -47,15 +47,18 @@ coverage, and browser checks. Later pushes to a ready pull request, pushes to
 `main`, and manual CI runs also receive full verification.
 
 Lint runs once in the Node.js matrix. Node.js 22 runs the unit suite with coverage
-instead of running it twice. Superseded PR runs are cancelled, including when a
-pull request returns to draft; publication and deployment are unchanged. Skipped
-draft checks do not establish browser or release readiness. Wait for full checks
-on the final revision before merging.
+instead of running it twice. Superseded PR runs are cancelled within the same
+draft or full-verification group. Returning a pull request to draft lets an
+already-running full check finish; publication and deployment are unchanged.
+Skipped draft checks do not establish browser or release readiness. Wait for
+full checks on the final revision before merging.
 
 Non-PR CI runs use a unique group for each run. GitHub can replace pending runs
 in a shared group even when cancellation of running jobs is disabled.
 
-Only first attempts share a pull-request concurrency group. Retried runs use
-their own run ID so an older draft retry cannot cancel newer full verification.
+Only first attempts in the same draft or ready state share a pull-request
+concurrency group. Separate state groups prevent a delayed draft event from
+cancelling full verification, even when events start out of order. Retried runs
+use their own run ID so an older draft retry cannot cancel newer full verification.
 Matrix fail-fast is disabled so a failing Node version cannot cancel the other
 versions or suppress the only lint run.

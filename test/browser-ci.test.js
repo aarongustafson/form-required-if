@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { readWorkflow } from './workflow.js';
 
 function browserJob() {
-	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	const workflow = readWorkflow();
 	const job = workflow.match(/^( +)browser:[^\S\n]*\n/m);
 	expect(job, 'A dedicated browser CI job is required.').not.toBeNull();
 	return workflow
