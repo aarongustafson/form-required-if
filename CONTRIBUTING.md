@@ -38,3 +38,51 @@ manifest agree; do not rely on a generated inventory or broad snapshot to replac
 the focused regression.
 
 <!-- native-attribute-guidance:end -->
+
+## CI while drafting
+
+Draft pull requests run lint, unit tests, and declared type checks on Node.js 24.
+Marking a pull request ready for review runs the full supported Node.js matrix,
+coverage, and browser checks. Later pushes to a ready pull request, pushes to
+`main`, and manual CI runs also receive full verification.
+
+Lint runs once in the Node.js matrix. Node.js 22 runs the unit suite with coverage
+instead of running it twice. Duplicate first-attempt PR runs are cancelled within
+the same tested revision and draft or full-verification group. Returning a pull
+request to draft lets an already-running full check finish; publication and
+deployment are unchanged.
+Skipped draft checks do not establish browser or release readiness. Wait for
+full checks on the final revision before merging.
+
+Non-PR CI runs use a unique group for each run. GitHub can replace pending runs
+in a shared group even when cancellation of running jobs is disabled.
+
+Only first attempts in the same tested revision and draft or ready state share a
+pull-request concurrency group. Separate revision and state groups prevent delayed
+events from cancelling current full verification. Retried runs use their own run
+ID so an older draft retry cannot cancel newer full verification.
+Matrix fail-fast is disabled so a failing Node version cannot cancel the other
+versions or suppress the only lint run.
+
+### Cancelling obsolete revisions
+
+The separate `Cancel obsolete CI` workflow saves minutes without sharing a
+cross-revision concurrency group. It runs trusted default-branch code, never PR
+code, and receives `actions: write` only in its cleanup job. Verification jobs
+keep their existing read-only token.
+
+Cleanup queries active runs rather than scanning completed history. It checks
+the live PR head, CI workflow identity, PR and repository identity,
+run number, attempt, and commit ancestry before requesting cancellation of an
+older run. It rechecks the PR and target run before each request. Same-head runs,
+explicit retries, missing PR associations, and ambiguous force-push histories are
+retained. API failures fail the cleanup job visibly; they never skip verification.
+Cancellation requests are asynchronous, and GitHub provides no atomic
+compare-and-cancel operation. A retry or PR update racing the final request
+cannot be ruled out; revision-isolated checks do not depend on cleanup succeeding.
+
+This workflow only starts after its file reaches the default branch. The
+`workflow_run` requested event does not fire for retries, so explicit retries do
+not start cleanup. Each initial PR CI run adds one short cleanup job; some obsolete
+work may finish before cleanup runs. Validate the first live cleanup after merging
+rather than treating local mocked-API tests as proof of deployment.
