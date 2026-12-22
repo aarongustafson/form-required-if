@@ -1,0 +1,17 @@
+{
+	"id": "guarded-automatic-registration",
+	"title": "Guarded automatic registration",
+	"description": "unpkg/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Guarded automatic registration code 1",
+		"live": "Live example"
+	},
+	"live": { "html": "unpkg/example.html" },
+	"sources": [
+		{ "file": "unpkg/registration.html", "language": "html" },
+		{ "file": "unpkg/example.html", "language": "html" }
+	],
+	"storybook": false
+}

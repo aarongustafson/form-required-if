@@ -66,12 +66,14 @@ for (const name of ['index.html', 'esm.html', 'unpkg.html']) {
 						await page.route('**/demo/esm.html', async (route) => {
 							const response = await route.fetch();
 							const body = await response.text();
-							expect(body).toContain('if (!customElements.get(');
+							const registration =
+								/(<script type="module">[\s\S]*?)(if \(!customElements\.get\()/;
+							expect(body).toMatch(registration);
 							await route.fulfill({
 								response,
 								body: body.replace(
-									'if (!customElements.get(',
-									"throw new Error('Simulated registration failure'); if (!customElements.get(",
+									registration,
+									"$1throw new Error('Simulated registration failure'); $2",
 								),
 							});
 						});

@@ -1,0 +1,10 @@
+{
+	"id": "html-indicator",
+	"title": "HTML Indicator",
+	"description": "html-indicator/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "HTML Indicator code 6", "live": "Live example" },
+	"live": { "html": "html-indicator/example.html" },
+	"sources": [{ "file": "html-indicator/example.html", "language": "html" }]
+}

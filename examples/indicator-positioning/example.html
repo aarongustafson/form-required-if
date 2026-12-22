@@ -1,0 +1,23 @@
+<form method="dialog">
+	<label
+		>Email address
+		<input type="email" name="email5" />
+	</label>
+	<form-required-if
+		conditions="email5=*"
+		indicator="*"
+		indicator-position="before"
+	>
+		<label for="department"
+			>Department
+			<input
+				name="department"
+				id="department"
+				aria-describedby="department-required"
+			/>
+		</label>
+		<small id="department-required"
+			>Indicator appears before the label text</small
+		>
+	</form-required-if>
+</form>

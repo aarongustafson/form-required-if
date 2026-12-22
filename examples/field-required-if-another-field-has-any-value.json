@@ -1,0 +1,21 @@
+{
+	"id": "field-required-if-another-field-has-any-value",
+	"title": "Field Required if Another Field Has Any Value",
+	"description": "field-required-if-another-field-has-any-value/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Field Required if Another Field Has Any Value code 1",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "field-required-if-another-field-has-any-value/example.html"
+	},
+	"sources": [
+		{ "file": "registration.html", "language": "html" },
+		{
+			"file": "field-required-if-another-field-has-any-value/example.html",
+			"language": "html"
+		}
+	]
+}

@@ -92,14 +92,14 @@ describe('demo and publishing contracts', () => {
 	it('keeps the versioned demo, staging, tag-push, and publishing automation', async () => {
 		const packageJson = JSON.parse(await read('package.json'));
 		expect(packageJson.scripts.version).toBe(
-			'node scripts/update-demo-versions.js && git add demo/esm.html',
+			'node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/esm/registration.html',
 		);
 		expect(packageJson.scripts.postversion).toBe('git push --follow-tags');
 		expect(await read('demo/esm.html')).toContain(
 			`${packageJson.name}@${packageJson.version}/form-required-if.js`,
 		);
 		expect(await read('scripts/update-demo-versions.js')).toContain(
-			'writeFileSync(esmPath',
+			'writeFileSync(registrationPath',
 		);
 		expect(await read('.github/workflows/publish.yml')).toContain(
 			'npm publish',
@@ -132,9 +132,16 @@ describe('demo and publishing contracts', () => {
 					expect(description.closest('label'), name).toBeNull();
 					const pair = host.closest('.code-demo-pair');
 					const example = pair.querySelector('pre code').textContent;
-					expect(example, name).toContain(
-						`<small id="${description.id}">${description.textContent.trim().replace(/\s+/g, ' ')}</small>`,
-					);
+					const shownDescriptions = [
+						...example.matchAll(
+							/<small\s+id="([^"]+)"\s*>([\s\S]*?)<\/small\s*>/g,
+						),
+					].filter(([, id]) => id === description.id);
+					expect(shownDescriptions.length, name).toBe(1);
+					expect(
+						shownDescriptions[0][2].trim().replace(/\s+/g, ' '),
+						name,
+					).toBe(description.innerHTML.trim().replace(/\s+/g, ' '));
 					expect(example, name).toContain(
 						`aria-describedby="${description.id}"`,
 					);

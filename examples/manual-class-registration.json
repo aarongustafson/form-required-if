@@ -1,0 +1,17 @@
+{
+	"id": "manual-class-registration",
+	"title": "Manual class registration",
+	"description": "esm/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Manual class registration code 1",
+		"live": "Live example"
+	},
+	"live": { "html": "esm/example.html" },
+	"sources": [
+		{ "file": "esm/registration.html", "language": "html" },
+		{ "file": "esm/example.html", "language": "html" }
+	],
+	"storybook": false
+}
