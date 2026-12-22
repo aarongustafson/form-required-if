@@ -1,0 +1,379 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-required-if",
+	"component": {
+		"package": "@aarongustafson/form-required-if",
+		"tagName": "form-required-if",
+		"registrationExport": "./define.js",
+		"version": "3.3.0"
+	},
+	"styles": ":where(.demo, .component-story) form-required-if:defined label.dependent {\n\tdisplay: none;\n}\n\n:where(.demo, .component-story)\n\tform-required-if:defined\n\tlabel.dependent:has([required]) {\n\tdisplay: block;\n}\n\n:where(.demo, .component-story) form-required-if:has([required]) > label {\n\tborder-inline-start: 3px solid #a63232;\n\tpadding-inline-start: 0.5rem;\n\tbackground: #f7d3d3;\n\tcolor: #000;\n}\n\n:where(.demo, .component-story) .other-radio label + *,\n:where(.demo, .component-story) .other-checkbox label + * {\n\tmin-inline-size: 0;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-required-if.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "field-required-if-another-field-has-any-value",
+			"title": "Field Required if Another Field Has Any Value",
+			"description": "<p>\n\tUsing <code>conditions=\"email=*\"</code> makes the field required when the\n\temail field contains any value.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Field Required if Another Field Has Any Value code 1",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "field-required-if-another-field-has-any-value/example.html"
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "field-required-if-another-field-has-any-value/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email\" />\n  </label>\n\n  <form-required-if conditions=\"email=*\" indicator=\"*\">\n    <label for=\"phone\"\n      >Phone number\n      <input\n        name=\"phone\"\n        id=\"phone\"\n        type=\"tel\"\n        aria-describedby=\"phone-required\"\n      />\n    </label>\n    <small id=\"phone-required\"\n      >This field becomes required if the email field is filled out</small\n    >\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email&quot; /&gt;\n  &lt;/label&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;email=*&quot; indicator=&quot;*&quot;&gt;</mark>\n    &lt;label for=&quot;phone&quot;\n      &gt;Phone number\n      &lt;input\n        name=&quot;phone&quot;\n        id=&quot;phone&quot;\n        type=&quot;tel&quot;\n        aria-describedby=&quot;phone-required&quot;\n      /&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;phone-required&quot;\n      &gt;This field becomes required if the email field is filled out&lt;/small\n    &gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email\" />\n\t</label>\n\n\t<form-required-if conditions=\"email=*\" indicator=\"*\">\n\t\t<label for=\"phone\"\n\t\t\t>Phone number\n\t\t\t<input\n\t\t\t\tname=\"phone\"\n\t\t\t\tid=\"phone\"\n\t\t\t\ttype=\"tel\"\n\t\t\t\taria-describedby=\"phone-required\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"phone-required\"\n\t\t\t>This field becomes required if the email field is filled out</small\n\t\t>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "multiple-conditions-or",
+			"title": "Multiple Conditions (OR)",
+			"description": "<p>\n\tUsing <code>conditions=\"email=*||choose=3\"</code> makes the field required\n\twhen either the email field has a value OR the select has \"Option 3\" chosen.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Multiple Conditions (OR) code 2",
+				"live": "Live example"
+			},
+			"live": { "html": "multiple-conditions-or/example.html" },
+			"sources": [
+				{
+					"file": "multiple-conditions-or/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email2\" />\n  </label>\n\n  <label for=\"choose\"\n    >Choose an option\n    <select name=\"choose\" id=\"choose\">\n      <option value=\"\">Select...</option>\n      <option value=\"1\">Option 1</option>\n      <option value=\"2\">Option 2</option>\n      <option value=\"3\">Option 3</option>\n    </select>\n  </label>\n\n  <form-required-if conditions=\"email2=*||choose=3\" indicator=\"*\">\n    <label for=\"details\"\n      >Details\n      <input\n        name=\"details\"\n        id=\"details\"\n        aria-describedby=\"details-required\"\n      />\n    </label>\n    <small id=\"details-required\"\n      >Required if email has a value OR Option 3 is selected</small\n    >\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email2&quot; /&gt;\n  &lt;/label&gt;\n\n  &lt;label for=&quot;choose&quot;\n    &gt;Choose an option\n    &lt;select name=&quot;choose&quot; id=&quot;choose&quot;&gt;\n      &lt;option value=&quot;&quot;&gt;Select...&lt;/option&gt;\n      &lt;option value=&quot;1&quot;&gt;Option 1&lt;/option&gt;\n      &lt;option value=&quot;2&quot;&gt;Option 2&lt;/option&gt;\n      &lt;option value=&quot;3&quot;&gt;Option 3&lt;/option&gt;\n    &lt;/select&gt;\n  &lt;/label&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;email2=*||choose=3&quot; indicator=&quot;*&quot;&gt;</mark>\n    &lt;label for=&quot;details&quot;\n      &gt;Details\n      &lt;input\n        name=&quot;details&quot;\n        id=&quot;details&quot;\n        aria-describedby=&quot;details-required&quot;\n      /&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;details-required&quot;\n      &gt;Required if email has a value OR Option 3 is selected&lt;/small\n    &gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email2\" />\n\t</label>\n\n\t<label for=\"choose\"\n\t\t>Choose an option\n\t\t<select name=\"choose\" id=\"choose\">\n\t\t\t<option value=\"\">Select...</option>\n\t\t\t<option value=\"1\">Option 1</option>\n\t\t\t<option value=\"2\">Option 2</option>\n\t\t\t<option value=\"3\">Option 3</option>\n\t\t</select>\n\t</label>\n\n\t<form-required-if conditions=\"email2=*||choose=3\" indicator=\"*\">\n\t\t<label for=\"details\"\n\t\t\t>Details\n\t\t\t<input\n\t\t\t\tname=\"details\"\n\t\t\t\tid=\"details\"\n\t\t\t\taria-describedby=\"details-required\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"details-required\"\n\t\t\t>Required if email has a value OR Option 3 is selected</small\n\t\t>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "exact-value-match",
+			"title": "Exact Value Match",
+			"description": "<p>\n\tUsing <code>conditions=\"email=foo@bar.tld\"</code> makes the field required\n\tonly when the email field contains that exact value.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Exact Value Match code 3",
+				"live": "Live example"
+			},
+			"live": { "html": "exact-value-match/example.html" },
+			"sources": [
+				{
+					"file": "exact-value-match/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email3\" />\n  </label>\n\n  <form-required-if conditions=\"email3=foo@bar.tld\">\n    <label for=\"secret\"\n      >Secret code\n      <input\n        name=\"secret\"\n        id=\"secret\"\n        aria-describedby=\"secret-required\"\n      />\n    </label>\n    <small id=\"secret-required\"\n      >Try entering \"foo@bar.tld\" as the email address</small\n    >\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email3&quot; /&gt;\n  &lt;/label&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;email3=foo@bar.tld&quot;&gt;</mark>\n    &lt;label for=&quot;secret&quot;\n      &gt;Secret code\n      &lt;input\n        name=&quot;secret&quot;\n        id=&quot;secret&quot;\n        aria-describedby=&quot;secret-required&quot;\n      /&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;secret-required&quot;\n      &gt;Try entering &quot;foo@bar.tld&quot; as the email address&lt;/small\n    &gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email3\" />\n\t</label>\n\n\t<form-required-if conditions=\"email3=foo@bar.tld\">\n\t\t<label for=\"secret\"\n\t\t\t>Secret code\n\t\t\t<input\n\t\t\t\tname=\"secret\"\n\t\t\t\tid=\"secret\"\n\t\t\t\taria-describedby=\"secret-required\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"secret-required\"\n\t\t\t>Try entering \"foo@bar.tld\" as the email address</small\n\t\t>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "radio-other-pattern",
+			"title": "Radio \"Other\" Pattern",
+			"description": "<p>\n\tWhen a user selects \"Other\", a text field becomes required for them to\n\tspecify.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Radio \"Other\" Pattern code 4",
+				"live": "Live example"
+			},
+			"live": { "html": "radio-other-pattern/example.html" },
+			"sources": [
+				{
+					"file": "radio-other-pattern/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <fieldset>\n    <legend>Choose an option</legend>\n    <label><input type=\"radio\" name=\"radio\" value=\"1\" /> Option 1</label>\n    <label><input type=\"radio\" name=\"radio\" value=\"2\" /> Option 2</label>\n    <div class=\"other-radio\">\n      <label\n        ><input type=\"radio\" name=\"radio\" value=\"other\" /> Other</label\n      >\n      <form-required-if conditions=\"radio=other\">\n        <label class=\"dependent\"\n          ><span class=\"visibly-hidden\">Other value</span>\n          <input name=\"radio-other\" />\n        </label>\n      </form-required-if>\n    </div>\n  </fieldset>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;Choose an option&lt;/legend&gt;\n    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;1&quot; /&gt; Option 1&lt;/label&gt;\n    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;2&quot; /&gt; Option 2&lt;/label&gt;\n    &lt;div class=&quot;other-radio&quot;&gt;\n      &lt;label\n        &gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;other&quot; /&gt; Other&lt;/label\n      &gt;\n      <mark>&lt;form-required-if conditions=&quot;radio=other&quot;&gt;</mark>\n        &lt;label class=&quot;dependent&quot;\n          &gt;&lt;span class=&quot;visibly-hidden&quot;&gt;Other value&lt;/span&gt;\n          &lt;input name=&quot;radio-other&quot; /&gt;\n        &lt;/label&gt;\n      <mark>&lt;/form-required-if&gt;</mark>\n    &lt;/div&gt;\n  &lt;/fieldset&gt;\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<fieldset>\n\t\t<legend>Choose an option</legend>\n\t\t<label><input type=\"radio\" name=\"radio\" value=\"1\" /> Option 1</label>\n\t\t<label><input type=\"radio\" name=\"radio\" value=\"2\" /> Option 2</label>\n\t\t<div class=\"other-radio\">\n\t\t\t<label\n\t\t\t\t><input type=\"radio\" name=\"radio\" value=\"other\" /> Other</label\n\t\t\t>\n\t\t\t<form-required-if conditions=\"radio=other\">\n\t\t\t\t<label class=\"dependent\"\n\t\t\t\t\t><span class=\"visibly-hidden\">Other value</span>\n\t\t\t\t\t<input name=\"radio-other\" />\n\t\t\t\t</label>\n\t\t\t</form-required-if>\n\t\t</div>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "checkbox-other-pattern",
+			"title": "Checkbox \"Other\" Pattern",
+			"description": "<p>\n\tSimilar to radio, but works with checkbox arrays using\n\t<code>checkbox[]=other</code> syntax.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Checkbox \"Other\" Pattern code 5",
+				"live": "Live example"
+			},
+			"live": { "html": "checkbox-other-pattern/example.html" },
+			"sources": [
+				{
+					"file": "checkbox-other-pattern/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <fieldset>\n    <legend>Choose options</legend>\n    <label\n      ><input type=\"checkbox\" name=\"checkbox[]\" value=\"1\" /> Option\n      1</label\n    >\n    <label\n      ><input type=\"checkbox\" name=\"checkbox[]\" value=\"2\" /> Option\n      2</label\n    >\n    <div class=\"other-checkbox\">\n      <label\n        ><input type=\"checkbox\" name=\"checkbox[]\" value=\"other\" />\n        Other</label\n      >\n      <form-required-if conditions=\"checkbox[]=other\">\n        <label class=\"dependent\"\n          ><span class=\"visibly-hidden\">Other value</span>\n          <input name=\"checkbox-other\" />\n        </label>\n      </form-required-if>\n    </div>\n  </fieldset>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;Choose options&lt;/legend&gt;\n    &lt;label\n      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;1&quot; /&gt; Option\n      1&lt;/label\n    &gt;\n    &lt;label\n      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;2&quot; /&gt; Option\n      2&lt;/label\n    &gt;\n    &lt;div class=&quot;other-checkbox&quot;&gt;\n      &lt;label\n        &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;other&quot; /&gt;\n        Other&lt;/label\n      &gt;\n      <mark>&lt;form-required-if conditions=&quot;checkbox[]=other&quot;&gt;</mark>\n        &lt;label class=&quot;dependent&quot;\n          &gt;&lt;span class=&quot;visibly-hidden&quot;&gt;Other value&lt;/span&gt;\n          &lt;input name=&quot;checkbox-other&quot; /&gt;\n        &lt;/label&gt;\n      <mark>&lt;/form-required-if&gt;</mark>\n    &lt;/div&gt;\n  &lt;/fieldset&gt;\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<fieldset>\n\t\t<legend>Choose options</legend>\n\t\t<label\n\t\t\t><input type=\"checkbox\" name=\"checkbox[]\" value=\"1\" /> Option\n\t\t\t1</label\n\t\t>\n\t\t<label\n\t\t\t><input type=\"checkbox\" name=\"checkbox[]\" value=\"2\" /> Option\n\t\t\t2</label\n\t\t>\n\t\t<div class=\"other-checkbox\">\n\t\t\t<label\n\t\t\t\t><input type=\"checkbox\" name=\"checkbox[]\" value=\"other\" />\n\t\t\t\tOther</label\n\t\t\t>\n\t\t\t<form-required-if conditions=\"checkbox[]=other\">\n\t\t\t\t<label class=\"dependent\"\n\t\t\t\t\t><span class=\"visibly-hidden\">Other value</span>\n\t\t\t\t\t<input name=\"checkbox-other\" />\n\t\t\t\t</label>\n\t\t\t</form-required-if>\n\t\t</div>\n\t</fieldset>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "html-indicator",
+			"title": "HTML Indicator",
+			"description": "<p>\n\tThe <code>indicator</code> attribute accepts HTML, like\n\t<code>indicator=\"&lt;b&gt;*&lt;/b&gt;\"</code>.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "HTML Indicator code 6",
+				"live": "Live example"
+			},
+			"live": { "html": "html-indicator/example.html" },
+			"sources": [
+				{
+					"file": "html-indicator/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email4\" />\n  </label>\n  <form-required-if conditions=\"email4=*\" indicator=\"<b>*</b>\">\n    <label for=\"company\"\n      >Company\n      <input\n        name=\"company\"\n        id=\"company\"\n        aria-describedby=\"company-required\"\n      />\n    </label>\n    <small id=\"company-required\"\n      >Uses a bold asterisk as the indicator</small\n    >\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email4&quot; /&gt;\n  &lt;/label&gt;\n  <mark>&lt;form-required-if conditions=&quot;email4=*&quot; indicator=&quot;&lt;b&gt;*&lt;/b&gt;&quot;&gt;</mark>\n    &lt;label for=&quot;company&quot;\n      &gt;Company\n      &lt;input\n        name=&quot;company&quot;\n        id=&quot;company&quot;\n        aria-describedby=&quot;company-required&quot;\n      /&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;company-required&quot;\n      &gt;Uses a bold asterisk as the indicator&lt;/small\n    &gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email4\" />\n\t</label>\n\t<form-required-if conditions=\"email4=*\" indicator=\"<b>*</b>\">\n\t\t<label for=\"company\"\n\t\t\t>Company\n\t\t\t<input\n\t\t\t\tname=\"company\"\n\t\t\t\tid=\"company\"\n\t\t\t\taria-describedby=\"company-required\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"company-required\"\n\t\t\t>Uses a bold asterisk as the indicator</small\n\t\t>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "indicator-positioning",
+			"title": "Indicator Positioning",
+			"description": "<p>\n\tUse <code>indicator-position=\"before\"</code> to place the indicator before\n\tthe label text instead of after.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Indicator Positioning code 7",
+				"live": "Live example"
+			},
+			"live": { "html": "indicator-positioning/example.html" },
+			"sources": [
+				{
+					"file": "indicator-positioning/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email5\" />\n  </label>\n  <form-required-if\n    conditions=\"email5=*\"\n    indicator=\"*\"\n    indicator-position=\"before\"\n  >\n    <label for=\"department\"\n      >Department\n      <input\n        name=\"department\"\n        id=\"department\"\n        aria-describedby=\"department-required\"\n      />\n    </label>\n    <small id=\"department-required\"\n      >Indicator appears before the label text</small\n    >\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email5&quot; /&gt;\n  &lt;/label&gt;\n  <mark>&lt;form-required-if\n    conditions=&quot;email5=*&quot;\n    indicator=&quot;*&quot;\n    indicator-position=&quot;before&quot;\n  &gt;</mark>\n    &lt;label for=&quot;department&quot;\n      &gt;Department\n      &lt;input\n        name=&quot;department&quot;\n        id=&quot;department&quot;\n        aria-describedby=&quot;department-required&quot;\n      /&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;department-required&quot;\n      &gt;Indicator appears before the label text&lt;/small\n    &gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email5\" />\n\t</label>\n\t<form-required-if\n\t\tconditions=\"email5=*\"\n\t\tindicator=\"*\"\n\t\tindicator-position=\"before\"\n\t>\n\t\t<label for=\"department\"\n\t\t\t>Department\n\t\t\t<input\n\t\t\t\tname=\"department\"\n\t\t\t\tid=\"department\"\n\t\t\t\taria-describedby=\"department-required\"\n\t\t\t/>\n\t\t</label>\n\t\t<small id=\"department-required\"\n\t\t\t>Indicator appears before the label text</small\n\t\t>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "sibling-label-input",
+			"title": "Sibling Label & Input",
+			"description": "<p>\n\t<code>label</code> and <code>input</code> as siblings instead of the\n\t<code>input</code> being nested in the <code>label</code>.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Sibling Label & Input code 8",
+				"live": "Live example"
+			},
+			"live": { "html": "sibling-label-input/example.html" },
+			"sources": [
+				{
+					"file": "sibling-label-input/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email6\" />\n  </label>\n  <form-required-if conditions=\"email6=*\" indicator=\"*\">\n    <label for=\"field1\">Field label</label>\n    <input type=\"text\" id=\"field1\" name=\"field1\" />\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email6&quot; /&gt;\n  &lt;/label&gt;\n  <mark>&lt;form-required-if conditions=&quot;email6=*&quot; indicator=&quot;*&quot;&gt;</mark>\n    &lt;label for=&quot;field1&quot;&gt;Field label&lt;/label&gt;\n    &lt;input type=&quot;text&quot; id=&quot;field1&quot; name=&quot;field1&quot; /&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email6\" />\n\t</label>\n\t<form-required-if conditions=\"email6=*\" indicator=\"*\">\n\t\t<label for=\"field1\">Field label</label>\n\t\t<input type=\"text\" id=\"field1\" name=\"field1\" />\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "label-with-nested-elements",
+			"title": "Label with Nested Elements",
+			"description": "<p>Works with labels containing one or more nested elements.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Label with Nested Elements code 9",
+				"live": "Live example"
+			},
+			"live": { "html": "label-with-nested-elements/example.html" },
+			"sources": [
+				{
+					"file": "label-with-nested-elements/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email7\" />\n  </label>\n  <form-required-if conditions=\"email7=*\" indicator=\"*\">\n    <label for=\"field2\"\n      ><span>Multi-part</span> <span>label text</span></label\n    >\n    <input id=\"field2\" name=\"field2\" />\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email7&quot; /&gt;\n  &lt;/label&gt;\n  <mark>&lt;form-required-if conditions=&quot;email7=*&quot; indicator=&quot;*&quot;&gt;</mark>\n    &lt;label for=&quot;field2&quot;\n      &gt;&lt;span&gt;Multi-part&lt;/span&gt; &lt;span&gt;label text&lt;/span&gt;&lt;/label\n    &gt;\n    &lt;input id=&quot;field2&quot; name=&quot;field2&quot; /&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email7\" />\n\t</label>\n\t<form-required-if conditions=\"email7=*\" indicator=\"*\">\n\t\t<label for=\"field2\"\n\t\t\t><span>Multi-part</span> <span>label text</span></label\n\t\t>\n\t\t<input id=\"field2\" name=\"field2\" />\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "label-wrapping-input",
+			"title": "Label Wrapping Input",
+			"description": "<p>Label can wrap the <code>input</code> element.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Label Wrapping Input code 10",
+				"live": "Live example"
+			},
+			"live": { "html": "label-wrapping-input/example.html" },
+			"sources": [
+				{
+					"file": "label-wrapping-input/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Email address\n    <input type=\"email\" name=\"email8\" />\n  </label>\n  <form-required-if conditions=\"email8=*\" indicator=\"*\">\n    <label\n      ><span>Wrapped input</span>\n      <input name=\"field3\" />\n    </label>\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Email address\n    &lt;input type=&quot;email&quot; name=&quot;email8&quot; /&gt;\n  &lt;/label&gt;\n  <mark>&lt;form-required-if conditions=&quot;email8=*&quot; indicator=&quot;*&quot;&gt;</mark>\n    &lt;label\n      &gt;&lt;span&gt;Wrapped input&lt;/span&gt;\n      &lt;input name=&quot;field3&quot; /&gt;\n    &lt;/label&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Email address\n\t\t<input type=\"email\" name=\"email8\" />\n\t</label>\n\t<form-required-if conditions=\"email8=*\" indicator=\"*\">\n\t\t<label\n\t\t\t><span>Wrapped input</span>\n\t\t\t<input name=\"field3\" />\n\t\t</label>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "chained-dependencies",
+			"title": "Chained Dependencies",
+			"description": "<p>Field A makes Field B required, and Field B makes Field C required.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Chained Dependencies code 11",
+				"live": "Live example"
+			},
+			"live": { "html": "chained-dependencies/example.html" },
+			"sources": [
+				{
+					"file": "chained-dependencies/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label\n    >Enable feature\n    <input type=\"checkbox\" name=\"enable\" value=\"yes\" />\n  </label>\n\n  <form-required-if conditions=\"enable=yes\">\n    <label for=\"feature-type\"\n      >Feature type\n      <select\n        name=\"feature-type\"\n        id=\"feature-type\"\n        aria-describedby=\"feature-required\"\n      >\n        <option value=\"\">Select...</option>\n        <option value=\"basic\">Basic</option>\n        <option value=\"advanced\">Advanced</option>\n      </select>\n    </label>\n    <small id=\"feature-required\">Required when feature is enabled</small>\n  </form-required-if>\n\n  <form-required-if conditions=\"feature-type=advanced\">\n    <label for=\"config\"\n      >Advanced configuration\n      <textarea\n        name=\"config\"\n        id=\"config\"\n        aria-describedby=\"config-required\"\n        rows=\"3\"\n      ></textarea>\n    </label>\n    <small id=\"config-required\">Required when \"Advanced\" is selected</small>\n  </form-required-if>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label\n    &gt;Enable feature\n    &lt;input type=&quot;checkbox&quot; name=&quot;enable&quot; value=&quot;yes&quot; /&gt;\n  &lt;/label&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;enable=yes&quot;&gt;</mark>\n    &lt;label for=&quot;feature-type&quot;\n      &gt;Feature type\n      &lt;select\n        name=&quot;feature-type&quot;\n        id=&quot;feature-type&quot;\n        aria-describedby=&quot;feature-required&quot;\n      &gt;\n        &lt;option value=&quot;&quot;&gt;Select...&lt;/option&gt;\n        &lt;option value=&quot;basic&quot;&gt;Basic&lt;/option&gt;\n        &lt;option value=&quot;advanced&quot;&gt;Advanced&lt;/option&gt;\n      &lt;/select&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;feature-required&quot;&gt;Required when feature is enabled&lt;/small&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n\n  <mark>&lt;form-required-if conditions=&quot;feature-type=advanced&quot;&gt;</mark>\n    &lt;label for=&quot;config&quot;\n      &gt;Advanced configuration\n      &lt;textarea\n        name=&quot;config&quot;\n        id=&quot;config&quot;\n        aria-describedby=&quot;config-required&quot;\n        rows=&quot;3&quot;\n      &gt;&lt;/textarea&gt;\n    &lt;/label&gt;\n    &lt;small id=&quot;config-required&quot;&gt;Required when &quot;Advanced&quot; is selected&lt;/small&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Enable feature\n\t\t<input type=\"checkbox\" name=\"enable\" value=\"yes\" />\n\t</label>\n\n\t<form-required-if conditions=\"enable=yes\">\n\t\t<label for=\"feature-type\"\n\t\t\t>Feature type\n\t\t\t<select\n\t\t\t\tname=\"feature-type\"\n\t\t\t\tid=\"feature-type\"\n\t\t\t\taria-describedby=\"feature-required\"\n\t\t\t>\n\t\t\t\t<option value=\"\">Select...</option>\n\t\t\t\t<option value=\"basic\">Basic</option>\n\t\t\t\t<option value=\"advanced\">Advanced</option>\n\t\t\t</select>\n\t\t</label>\n\t\t<small id=\"feature-required\">Required when feature is enabled</small>\n\t</form-required-if>\n\n\t<form-required-if conditions=\"feature-type=advanced\">\n\t\t<label for=\"config\"\n\t\t\t>Advanced configuration\n\t\t\t<textarea\n\t\t\t\tname=\"config\"\n\t\t\t\tid=\"config\"\n\t\t\t\taria-describedby=\"config-required\"\n\t\t\t\trows=\"3\"\n\t\t\t></textarea>\n\t\t</label>\n\t\t<small id=\"config-required\">Required when \"Advanced\" is selected</small>\n\t</form-required-if>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "contact-form-with-conditional-fields",
+			"title": "Contact Form with Conditional Fields",
+			"description": "<p>\n\tThis form collects contact preferences and conditionally requires contact\n\tdetails.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Contact Form with Conditional Fields code 12",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "contact-form-with-conditional-fields/example.html"
+			},
+			"sources": [
+				{
+					"file": "contact-form-with-conditional-fields/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <fieldset>\n    <legend>How should we contact you?</legend>\n    <label\n      ><input type=\"checkbox\" name=\"contact[]\" value=\"email\" />\n      Email</label\n    >\n    <label\n      ><input type=\"checkbox\" name=\"contact[]\" value=\"phone\" />\n      Phone</label\n    >\n  </fieldset>\n\n  <form-required-if conditions=\"contact[]=email\">\n    <label for=\"contact-email\"\n      >Email address\n      <input type=\"email\" name=\"contact-email\" id=\"contact-email\" />\n    </label>\n  </form-required-if>\n\n  <form-required-if conditions=\"contact[]=phone\">\n    <label for=\"contact-phone\"\n      >Phone number\n      <input type=\"tel\" name=\"contact-phone\" id=\"contact-phone\" />\n    </label>\n  </form-required-if>\n\n  <button type=\"submit\">Check details</button>\n  <button type=\"reset\">Reset</button>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;fieldset&gt;\n    &lt;legend&gt;How should we contact you?&lt;/legend&gt;\n    &lt;label\n      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;contact[]&quot; value=&quot;email&quot; /&gt;\n      Email&lt;/label\n    &gt;\n    &lt;label\n      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;contact[]&quot; value=&quot;phone&quot; /&gt;\n      Phone&lt;/label\n    &gt;\n  &lt;/fieldset&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;contact[]=email&quot;&gt;</mark>\n    &lt;label for=&quot;contact-email&quot;\n      &gt;Email address\n      &lt;input type=&quot;email&quot; name=&quot;contact-email&quot; id=&quot;contact-email&quot; /&gt;\n    &lt;/label&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n\n  <mark>&lt;form-required-if conditions=&quot;contact[]=phone&quot;&gt;</mark>\n    &lt;label for=&quot;contact-phone&quot;\n      &gt;Phone number\n      &lt;input type=&quot;tel&quot; name=&quot;contact-phone&quot; id=&quot;contact-phone&quot; /&gt;\n    &lt;/label&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n\n  &lt;button type=&quot;submit&quot;&gt;Check details&lt;/button&gt;\n  &lt;button type=&quot;reset&quot;&gt;Reset&lt;/button&gt;\n&lt;/form&gt;"
+				}
+			],
+			"html": "<form method=\"dialog\">\n\t<label\n\t\t>Name\n\t\t<input type=\"text\" name=\"name\" required=\"\" />\n\t</label>\n\n\t<fieldset>\n\t\t<legend>How should we contact you?</legend>\n\t\t<label\n\t\t\t><input type=\"checkbox\" name=\"contact[]\" value=\"email\" />\n\t\t\tEmail</label\n\t\t>\n\t\t<label\n\t\t\t><input type=\"checkbox\" name=\"contact[]\" value=\"phone\" />\n\t\t\tPhone</label\n\t\t>\n\t</fieldset>\n\n\t<form-required-if conditions=\"contact[]=email\">\n\t\t<label for=\"contact-email\"\n\t\t\t>Email address\n\t\t\t<input type=\"email\" name=\"contact-email\" id=\"contact-email\" />\n\t\t</label>\n\t</form-required-if>\n\n\t<form-required-if conditions=\"contact[]=phone\">\n\t\t<label for=\"contact-phone\"\n\t\t\t>Phone number\n\t\t\t<input type=\"tel\" name=\"contact-phone\" id=\"contact-phone\" />\n\t\t</label>\n\t</form-required-if>\n\n\t<label for=\"message\"\n\t\t>Message\n\t\t<textarea name=\"message\" id=\"message\" required=\"\" rows=\"4\"></textarea>\n\t</label>\n\n\t<button type=\"submit\">Check details</button>\n\t<button type=\"reset\">Reset</button>\n\t<p>\n\t\tValidation only: no message will be sent. Choose Email or Phone, then\n\t\tprovide the matching contact details. Name and Message are always\n\t\trequired.\n\t</p>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "manual-class-registration",
+			"title": "Manual class registration",
+			"description": "",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Manual class registration code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "esm/example.html" },
+			"sources": [
+				{
+					"file": "esm/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.3.0/form-required-if.js?bundle&target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.3.0/form-required-if.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "esm/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label for=\"contact-method\">Preferred contact method</label>\n  <select id=\"contact-method\" name=\"contact-method\">\n    <option value=\"\">Select one</option>\n    <option value=\"email\">Email</option>\n    <option value=\"phone\">Phone</option>\n  </select>\n\n  <form-required-if conditions=\"contact-method=email\" indicator=\" (required)\">\n    <label for=\"email\">Email (required when email selected)</label>\n    <input type=\"email\" id=\"email\" name=\"email\" />\n  </form-required-if>\n  <button type=\"submit\">Check details</button>\n  <button type=\"reset\">Reset</button>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label for=&quot;contact-method&quot;&gt;Preferred contact method&lt;/label&gt;\n  &lt;select id=&quot;contact-method&quot; name=&quot;contact-method&quot;&gt;\n    &lt;option value=&quot;&quot;&gt;Select one&lt;/option&gt;\n    &lt;option value=&quot;email&quot;&gt;Email&lt;/option&gt;\n    &lt;option value=&quot;phone&quot;&gt;Phone&lt;/option&gt;\n  &lt;/select&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;contact-method=email&quot; indicator=&quot; (required)&quot;&gt;</mark>\n    &lt;label for=&quot;email&quot;&gt;Email (required when email selected)&lt;/label&gt;\n    &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; /&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n  &lt;button type=&quot;submit&quot;&gt;Check details&lt;/button&gt;\n  &lt;button type=&quot;reset&quot;&gt;Reset&lt;/button&gt;\n&lt;/form&gt;"
+				}
+			],
+			"storybook": false,
+			"html": "<form method=\"dialog\">\n\t<label for=\"contact-method\">Preferred contact method</label>\n\t<select id=\"contact-method\" name=\"contact-method\">\n\t\t<option value=\"\">Select one</option>\n\t\t<option value=\"email\">Email</option>\n\t\t<option value=\"phone\">Phone</option>\n\t</select>\n\n\t<form-required-if conditions=\"contact-method=email\" indicator=\" (required)\">\n\t\t<label for=\"email\">Email (required when email selected)</label>\n\t\t<input type=\"email\" id=\"email\" name=\"email\" />\n\t</form-required-if>\n\t<button type=\"submit\">Check details</button>\n\t<button type=\"reset\">Reset</button>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "guarded-automatic-registration",
+			"title": "Guarded automatic registration",
+			"description": "",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Guarded automatic registration code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "unpkg/example.html" },
+			"sources": [
+				{
+					"file": "unpkg/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { defineFormRequiredIf } from 'https://unpkg.com/@aarongustafson/form-required-if@latest/define.js?module';\n\n  defineFormRequiredIf();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { defineFormRequiredIf } from 'https://unpkg.com/@aarongustafson/form-required-if@latest/define.js?module';\n\n  defineFormRequiredIf();\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "unpkg/example.html",
+					"language": "html",
+					"code": "<form method=\"dialog\">\n  <label for=\"contact-method\">Preferred contact method</label>\n  <select id=\"contact-method\" name=\"contact-method\">\n    <option value=\"\">Select one</option>\n    <option value=\"email\">Email</option>\n    <option value=\"phone\">Phone</option>\n  </select>\n\n  <form-required-if conditions=\"contact-method=email\" indicator=\" (required)\">\n    <label for=\"email\">Email (required when email selected)</label>\n    <input type=\"email\" id=\"email\" name=\"email\" />\n  </form-required-if>\n  <button type=\"submit\">Check details</button>\n  <button type=\"reset\">Reset</button>\n</form>",
+					"marked": "&lt;form method=&quot;dialog&quot;&gt;\n  &lt;label for=&quot;contact-method&quot;&gt;Preferred contact method&lt;/label&gt;\n  &lt;select id=&quot;contact-method&quot; name=&quot;contact-method&quot;&gt;\n    &lt;option value=&quot;&quot;&gt;Select one&lt;/option&gt;\n    &lt;option value=&quot;email&quot;&gt;Email&lt;/option&gt;\n    &lt;option value=&quot;phone&quot;&gt;Phone&lt;/option&gt;\n  &lt;/select&gt;\n\n  <mark>&lt;form-required-if conditions=&quot;contact-method=email&quot; indicator=&quot; (required)&quot;&gt;</mark>\n    &lt;label for=&quot;email&quot;&gt;Email (required when email selected)&lt;/label&gt;\n    &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; /&gt;\n  <mark>&lt;/form-required-if&gt;</mark>\n  &lt;button type=&quot;submit&quot;&gt;Check details&lt;/button&gt;\n  &lt;button type=&quot;reset&quot;&gt;Reset&lt;/button&gt;\n&lt;/form&gt;"
+				}
+			],
+			"storybook": false,
+			"html": "<form method=\"dialog\">\n\t<label for=\"contact-method\">Preferred contact method</label>\n\t<select id=\"contact-method\" name=\"contact-method\">\n\t\t<option value=\"\">Select one</option>\n\t\t<option value=\"email\">Email</option>\n\t\t<option value=\"phone\">Phone</option>\n\t</select>\n\n\t<form-required-if conditions=\"contact-method=email\" indicator=\" (required)\">\n\t\t<label for=\"email\">Email (required when email selected)</label>\n\t\t<input type=\"email\" id=\"email\" name=\"email\" />\n\t</form-required-if>\n\t<button type=\"submit\">Check details</button>\n\t<button type=\"reset\">Reset</button>\n</form>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		}
+	]
+}

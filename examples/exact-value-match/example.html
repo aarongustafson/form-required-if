@@ -1,0 +1,20 @@
+<form method="dialog">
+	<label
+		>Email address
+		<input type="email" name="email3" />
+	</label>
+
+	<form-required-if conditions="email3=foo@bar.tld">
+		<label for="secret"
+			>Secret code
+			<input
+				name="secret"
+				id="secret"
+				aria-describedby="secret-required"
+			/>
+		</label>
+		<small id="secret-required"
+			>Try entering "foo@bar.tld" as the email address</small
+		>
+	</form-required-if>
+</form>

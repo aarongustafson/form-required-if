@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>form-required-if via unpkg</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-syntax-theme="github" data-demo-page="full">
+	<body data-demo-page="full" data-syntax-theme="github">
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / unpkg</p>
 			<h1>&lt;form-required-if&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				This page loads the guarded definition helper from
 				<code>unpkg</code> and registers the element when supported. See
 				the
@@ -20,7 +20,7 @@
 					href="https://github.com/aarongustafson/form-required-if/blob/main/README.md"
 					>README</a
 				>.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-required-if/blob/main/README.md"
@@ -68,12 +68,11 @@
 				id="microlighter-status"
 				class="enhancement-status"
 				role="status"
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
-				hidden
 			></p>
-
 			<p class="note enhancement-note">
 				Select Email, then provide an email address. If JavaScript is
 				unavailable or the module fails to load, the fields still work:
@@ -84,8 +83,10 @@
 				a request. Your entries stay in place even if registration or
 				the component module fails.
 			</p>
+
 			<section class="demo-section" id="guarded-automatic-registration">
 				<h2>Guarded automatic registration</h2>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -96,18 +97,30 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Guarded automatic registration code 1"
 								tabindex="0"
-							><code>&lt;label for="contact-method"&gt;Preferred contact method&lt;/label&gt;
-&lt;select id="contact-method" name="contact-method"&gt;
-  &lt;option value=""&gt;Select one&lt;/option&gt;
-  &lt;option value="email"&gt;Email&lt;/option&gt;
-  &lt;option value="phone"&gt;Phone&lt;/option&gt;
-&lt;/select&gt;
-<mark>&lt;form-required-if conditions="contact-method=email" indicator=" (required)"&gt;</mark>
-  &lt;label for="email"&gt;Email (required when email selected)&lt;/label&gt;
-  &lt;input type="email" id="email" name="email" /&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+								aria-label="Guarded automatic registration code 1"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot;&gt;
+  import { defineFormRequiredIf } from 'https://unpkg.com/@aarongustafson/form-required-if@latest/define.js?module';
+
+  defineFormRequiredIf();
+&lt;/script&gt;</mark>
+
+&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label for=&quot;contact-method&quot;&gt;Preferred contact method&lt;/label&gt;
+  &lt;select id=&quot;contact-method&quot; name=&quot;contact-method&quot;&gt;
+    &lt;option value=&quot;&quot;&gt;Select one&lt;/option&gt;
+    &lt;option value=&quot;email&quot;&gt;Email&lt;/option&gt;
+    &lt;option value=&quot;phone&quot;&gt;Phone&lt;/option&gt;
+  &lt;/select&gt;
+
+  <mark>&lt;form-required-if conditions=&quot;contact-method=email&quot; indicator=&quot; (required)&quot;&gt;</mark>
+    &lt;label for=&quot;email&quot;&gt;Email (required when email selected)&lt;/label&gt;
+    &lt;input type=&quot;email&quot; id=&quot;email&quot; name=&quot;email&quot; /&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+  &lt;button type=&quot;submit&quot;&gt;Check details&lt;/button&gt;
+  &lt;button type=&quot;reset&quot;&gt;Reset&lt;/button&gt;
+&lt;/form&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
@@ -145,23 +158,30 @@
 					</tabbed-interface>
 				</div>
 			</section>
+			<section class="api-reference">
+				<h2>API Reference</h2>
+				<p>
+					For complete documentation of attributes, methods, and
+					browser support, see the
+					<a
+						href="https://github.com/aarongustafson/form-required-if/blob/main/README.md"
+						>README</a
+					>.
+				</p>
+			</section>
 		</main>
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
-				<a href="https://github.com/aarongustafson/form-required-if"
-					>GitHub</a
-				>.
 			</p>
 		</footer>
-
 		<script type="module">
 			import { defineFormRequiredIf } from 'https://unpkg.com/@aarongustafson/form-required-if@latest/define.js?module';
 
 			defineFormRequiredIf();
 		</script>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

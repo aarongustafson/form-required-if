@@ -1,5 +1,19 @@
 # Contributing
 
+## Editing examples
+
+Edit component markup, wording, and styles in [examples/](examples/README.md).
+Run `npm run examples:build` and commit the generated demos and catalog with
+their sources. `npm run examples:check` checks for stale output;
+`npm run pages:build` stages the public site under `_site/` without deploying it.
+
+The catalog includes all 14 examples. The 12 local examples support inline
+Storybook rendering; the two CDN registration examples remain excluded.
+Keep condition fields and dependent fields in the same authored form, including
+in displayed snippets. These validation-only demos use `method="dialog"` outside
+a dialog to retain native validation without sending data or navigating, even
+when JavaScript fails. No demo submit handler is needed.
+
 <!-- native-attribute-guidance:start f993ea9cba69b3bd285b0896205c9c6c41228cca -->
 
 ## Native attribute provenance

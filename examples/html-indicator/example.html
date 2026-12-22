@@ -1,0 +1,19 @@
+<form method="dialog">
+	<label
+		>Email address
+		<input type="email" name="email4" />
+	</label>
+	<form-required-if conditions="email4=*" indicator="<b>*</b>">
+		<label for="company"
+			>Company
+			<input
+				name="company"
+				id="company"
+				aria-describedby="company-required"
+			/>
+		</label>
+		<small id="company-required"
+			>Uses a bold asterisk as the indicator</small
+		>
+	</form-required-if>
+</form>
