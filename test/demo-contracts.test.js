@@ -132,18 +132,16 @@ describe('demo and publishing contracts', () => {
 					expect(description.closest('label'), name).toBeNull();
 					const pair = host.closest('.code-demo-pair');
 					const example = pair.querySelector('pre code').textContent;
-					const snippet = document.createElement('template');
-					snippet.innerHTML = example;
-					const shownDescriptions = snippet.content.querySelectorAll(
-						`small[id="${description.id}"]`,
-					);
+					const shownDescriptions = [
+						...example.matchAll(
+							/<small\s+id="([^"]+)"\s*>([\s\S]*?)<\/small\s*>/g,
+						),
+					].filter(([, id]) => id === description.id);
 					expect(shownDescriptions.length, name).toBe(1);
 					expect(
-						shownDescriptions[0].textContent
-							.trim()
-							.replace(/\s+/g, ' '),
+						shownDescriptions[0][2].trim().replace(/\s+/g, ' '),
 						name,
-					).toBe(description.textContent.trim().replace(/\s+/g, ' '));
+					).toBe(description.innerHTML.trim().replace(/\s+/g, ' '));
 					expect(example, name).toContain(
 						`aria-describedby="${description.id}"`,
 					);
