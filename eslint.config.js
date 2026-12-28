@@ -7,6 +7,7 @@ export default [
 			'node_modules/**',
 			'package-lock.json',
 			'demo/**',
+			'_site/**',
 			'coverage/**',
 			'test-results/**',
 			'playwright-report/**',
@@ -23,6 +24,7 @@ export default [
 		files: [
 			'**/*.test.js',
 			'test/**/*.js',
+			'scripts/*.js',
 			'vitest.config.js',
 			'playwright.config.js',
 		],

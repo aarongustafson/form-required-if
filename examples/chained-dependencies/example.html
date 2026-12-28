@@ -1,0 +1,35 @@
+<form method="dialog">
+	<label
+		>Enable feature
+		<input type="checkbox" name="enable" value="yes" />
+	</label>
+
+	<form-required-if conditions="enable=yes">
+		<label for="feature-type"
+			>Feature type
+			<select
+				name="feature-type"
+				id="feature-type"
+				aria-describedby="feature-required"
+			>
+				<option value="">Select...</option>
+				<option value="basic">Basic</option>
+				<option value="advanced">Advanced</option>
+			</select>
+		</label>
+		<small id="feature-required">Required when feature is enabled</small>
+	</form-required-if>
+
+	<form-required-if conditions="feature-type=advanced">
+		<label for="config"
+			>Advanced configuration
+			<textarea
+				name="config"
+				id="config"
+				aria-describedby="config-required"
+				rows="3"
+			></textarea>
+		</label>
+		<small id="config-required">Required when "Advanced" is selected</small>
+	</form-required-if>
+</form>

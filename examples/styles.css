@@ -1,0 +1,21 @@
+:where(.demo, .component-story) form-required-if:defined label.dependent {
+	display: none;
+}
+
+:where(.demo, .component-story)
+	form-required-if:defined
+	label.dependent:has([required]) {
+	display: block;
+}
+
+:where(.demo, .component-story) form-required-if:has([required]) > label {
+	border-inline-start: 3px solid #a63232;
+	padding-inline-start: 0.5rem;
+	background: #f7d3d3;
+	color: #000;
+}
+
+:where(.demo, .component-story) .other-radio label + *,
+:where(.demo, .component-story) .other-checkbox label + * {
+	min-inline-size: 0;
+}

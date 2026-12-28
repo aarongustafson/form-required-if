@@ -7,12 +7,12 @@
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-syntax-theme="github" data-demo-page="full">
+	<body data-demo-page="full" data-syntax-theme="github">
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / Examples</p>
 			<h1>&lt;form-required-if&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				A web component that makes form fields conditionally required
 				based on the values of other fields. See the
 				<a
@@ -20,7 +20,7 @@
 					>README</a
 				>
 				for installation and API documentation.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-required-if/blob/main/README.md"
@@ -63,18 +63,16 @@
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
 		</header>
-
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
 				class="enhancement-status"
 				role="status"
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
-				hidden
 			></p>
-
 			<aside class="note enhancement-note">
 				<p><strong>Try the conditional fields</strong></p>
 				<p>
@@ -98,15 +96,14 @@
 					must check these conditions on the server too.
 				</p>
 			</aside>
-			<!-- Basic Conditional Requirements -->
-			<section>
+
+			<section class="demo-section" id="basic-conditional-requirements">
 				<h2>Basic Conditional Requirements</h2>
 				<p>
 					Simple conditions that make a field required when another
 					field has any value.
 				</p>
-
-				<div
+				<section
 					class="demo-section"
 					id="field-required-if-another-field-has-any-value"
 				>
@@ -115,6 +112,7 @@
 						Using <code>conditions="email=*"</code> makes the field
 						required when the email field contains any value.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -125,23 +123,32 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Field Required if Another Field Has Any Value code 1"
 									tabindex="0"
-								><code>&lt;label&gt;Email address
-  &lt;input type="email" name="email" /&gt;
-&lt;/label&gt;
+									aria-label="Field Required if Another Field Has Any Value code 1"
+									data-language="html"
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
 
-<mark>&lt;form-required-if 
-  conditions="email=*" 
-  indicator="*"&gt;</mark>
-  &lt;label for="phone"&gt;Phone number
-    &lt;input 
-      name="phone" 
-      id="phone" 
-      type="tel" aria-describedby="phone-required" /&gt;
+&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="phone-required"&gt;This field becomes required if the email field is filled out&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+
+  <mark>&lt;form-required-if conditions=&quot;email=*&quot; indicator=&quot;*&quot;&gt;</mark>
+    &lt;label for=&quot;phone&quot;
+      &gt;Phone number
+      &lt;input
+        name=&quot;phone&quot;
+        id=&quot;phone&quot;
+        type=&quot;tel&quot;
+        aria-describedby=&quot;phone-required&quot;
+      /&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;phone-required&quot;
+      &gt;This field becomes required if the email field is filled out&lt;/small
+    &gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -173,24 +180,22 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- OR Logic -->
-			<section>
+			<section class="demo-section" id="or-logic">
 				<h2>OR Logic</h2>
 				<p>
 					Make a field required when <em>any</em> of multiple
 					conditions are met using the <code>||</code> operator.
 				</p>
-
-				<div class="demo-section" id="multiple-conditions-or">
+				<section class="demo-section" id="multiple-conditions-or">
 					<h3>Multiple Conditions (OR)</h3>
 					<p>
 						Using <code>conditions="email=*||choose=3"</code> makes
 						the field required when either the email field has a
 						value OR the select has "Option 3" chosen.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -201,29 +206,39 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Multiple Conditions (OR) code 2"
 									tabindex="0"
-								><code>&lt;label&gt;Email address
-  &lt;input type="email" name="email" /&gt;
-&lt;/label&gt;
-
-&lt;label for="choose"&gt;Choose an option
-  &lt;select name="choose" id="choose"&gt;
-    &lt;option value=""&gt;Select...&lt;/option&gt;
-    &lt;option value="1"&gt;Option 1&lt;/option&gt;
-    &lt;option value="2"&gt;Option 2&lt;/option&gt;
-    &lt;option value="3"&gt;Option 3&lt;/option&gt;
-  &lt;/select&gt;
-&lt;/label&gt;
-
-<mark>&lt;form-required-if 
-  conditions="email=*||choose=3"
-  indicator="*"&gt;</mark>
-  &lt;label for="details"&gt;Details
-    &lt;input name="details" id="details" aria-describedby="details-required" /&gt;
+									aria-label="Multiple Conditions (OR) code 2"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email2&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="details-required"&gt;Required if email has a value OR Option 3 is selected&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+
+  &lt;label for=&quot;choose&quot;
+    &gt;Choose an option
+    &lt;select name=&quot;choose&quot; id=&quot;choose&quot;&gt;
+      &lt;option value=&quot;&quot;&gt;Select...&lt;/option&gt;
+      &lt;option value=&quot;1&quot;&gt;Option 1&lt;/option&gt;
+      &lt;option value=&quot;2&quot;&gt;Option 2&lt;/option&gt;
+      &lt;option value=&quot;3&quot;&gt;Option 3&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/label&gt;
+
+  <mark>&lt;form-required-if conditions=&quot;email2=*||choose=3&quot; indicator=&quot;*&quot;&gt;</mark>
+    &lt;label for=&quot;details&quot;
+      &gt;Details
+      &lt;input
+        name=&quot;details&quot;
+        id=&quot;details&quot;
+        aria-describedby=&quot;details-required&quot;
+      /&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;details-required&quot;
+      &gt;Required if email has a value OR Option 3 is selected&lt;/small
+    &gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -264,24 +279,22 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Specific Value Matching -->
-			<section>
+			<section class="demo-section" id="specific-value-matching">
 				<h2>Specific Value Matching</h2>
 				<p>
 					Require a field only when another field matches an exact
 					value.
 				</p>
-
-				<div class="demo-section" id="exact-value-match">
+				<section class="demo-section" id="exact-value-match">
 					<h3>Exact Value Match</h3>
 					<p>
 						Using <code>conditions="email=foo@bar.tld"</code> makes
 						the field required only when the email field contains
 						that exact value.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -292,19 +305,29 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Exact Value Match code 3"
 									tabindex="0"
-								><code>&lt;label&gt;Email address
-  &lt;input type="email" name="email" /&gt;
-&lt;/label&gt;
-
-<mark>&lt;form-required-if 
-  conditions="email=foo@bar.tld"&gt;</mark>
-  &lt;label for="secret"&gt;Secret code
-    &lt;input name="secret" id="secret" aria-describedby="secret-required" /&gt;
+									aria-label="Exact Value Match code 3"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email3&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="secret-required"&gt;Try entering "foo@bar.tld" as the email address&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+
+  <mark>&lt;form-required-if conditions=&quot;email3=foo@bar.tld&quot;&gt;</mark>
+    &lt;label for=&quot;secret&quot;
+      &gt;Secret code
+      &lt;input
+        name=&quot;secret&quot;
+        id=&quot;secret&quot;
+        aria-describedby=&quot;secret-required&quot;
+      /&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;secret-required&quot;
+      &gt;Try entering &quot;foo@bar.tld&quot; as the email address&lt;/small
+    &gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -334,23 +357,21 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Radio & Checkbox Integration -->
-			<section>
-				<h2>Radio & Checkbox Integration</h2>
+			<section class="demo-section" id="radio-and-checkbox-integration">
+				<h2>Radio &amp; Checkbox Integration</h2>
 				<p>
 					Common pattern for "Other" options in radio and checkbox
 					groups.
 				</p>
-
-				<div class="demo-section" id="radio-other-pattern">
-					<h3>Radio "Other" Pattern</h3>
+				<section class="demo-section" id="radio-other-pattern">
+					<h3>Radio &quot;Other&quot; Pattern</h3>
 					<p>
 						When a user selects "Other", a text field becomes
 						required for them to specify.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -361,35 +382,27 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label='Radio "Other" Pattern code 4'
 									tabindex="0"
-								><code>&lt;fieldset&gt;
-  &lt;legend&gt;Choose an option&lt;/legend&gt;
-  &lt;label&gt;
-    &lt;input type="radio" 
-      name="radio" value="1" /&gt;
-    Option 1
-  &lt;/label&gt;
-  &lt;label&gt;
-    &lt;input type="radio" 
-      name="radio" value="2" /&gt;
-    Option 2
-  &lt;/label&gt;
-  &lt;div class="other-radio"&gt;
-    &lt;label&gt;
-      &lt;input type="radio" 
-        name="radio" value="other" /&gt;
-      Other
-    &lt;/label&gt;
-    <mark>&lt;form-required-if 
-      conditions="radio=other"&gt;</mark>
-      &lt;label class="dependent"&gt;
-        &lt;span class="visibly-hidden"&gt;Other value&lt;/span&gt;
-        &lt;input name="radio-other" /&gt;
-      &lt;/label&gt;
-    <mark>&lt;/form-required-if&gt;</mark>
-  &lt;/div&gt;
-&lt;/fieldset&gt;</code></pre>
+									aria-label='Radio "Other" Pattern code 4'
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Choose an option&lt;/legend&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;1&quot; /&gt; Option 1&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;2&quot; /&gt; Option 2&lt;/label&gt;
+    &lt;div class=&quot;other-radio&quot;&gt;
+      &lt;label
+        &gt;&lt;input type=&quot;radio&quot; name=&quot;radio&quot; value=&quot;other&quot; /&gt; Other&lt;/label
+      &gt;
+      <mark>&lt;form-required-if conditions=&quot;radio=other&quot;&gt;</mark>
+        &lt;label class=&quot;dependent&quot;
+          &gt;&lt;span class=&quot;visibly-hidden&quot;&gt;Other value&lt;/span&gt;
+          &lt;input name=&quot;radio-other&quot; /&gt;
+        &lt;/label&gt;
+      <mark>&lt;/form-required-if&gt;</mark>
+    &lt;/div&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -438,14 +451,14 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="checkbox-other-pattern">
-					<h3>Checkbox "Other" Pattern</h3>
+				</section>
+				<section class="demo-section" id="checkbox-other-pattern">
+					<h3>Checkbox &quot;Other&quot; Pattern</h3>
 					<p>
 						Similar to radio, but works with checkbox arrays using
 						<code>checkbox[]=other</code> syntax.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -456,36 +469,34 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label='Checkbox "Other" Pattern code 5'
 									tabindex="0"
-								><code>&lt;fieldset&gt;
-  &lt;legend&gt;Choose options&lt;/legend&gt;
-  &lt;label&gt;
-    &lt;input type="checkbox" 
-      name="checkbox[]" value="1" /&gt;
-    Option 1
-  &lt;/label&gt;
-  &lt;label&gt;
-    &lt;input type="checkbox" 
-      name="checkbox[]" value="2" /&gt;
-    Option 2
-  &lt;/label&gt;
-  &lt;div class="other-checkbox"&gt;
-    &lt;label&gt;
-      &lt;input type="checkbox" 
-        name="checkbox[]" 
-        value="other" /&gt;
-      Other
-    &lt;/label&gt;
-    <mark>&lt;form-required-if 
-      conditions="checkbox[]=other"&gt;</mark>
-      &lt;label class="dependent"&gt;
-        &lt;span class="visibly-hidden"&gt;Other value&lt;/span&gt;
-        &lt;input name="checkbox-other" /&gt;
-      &lt;/label&gt;
-    <mark>&lt;/form-required-if&gt;</mark>
-  &lt;/div&gt;
-&lt;/fieldset&gt;</code></pre>
+									aria-label='Checkbox "Other" Pattern code 5'
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;Choose options&lt;/legend&gt;
+    &lt;label
+      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;1&quot; /&gt; Option
+      1&lt;/label
+    &gt;
+    &lt;label
+      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;2&quot; /&gt; Option
+      2&lt;/label
+    &gt;
+    &lt;div class=&quot;other-checkbox&quot;&gt;
+      &lt;label
+        &gt;&lt;input type=&quot;checkbox&quot; name=&quot;checkbox[]&quot; value=&quot;other&quot; /&gt;
+        Other&lt;/label
+      &gt;
+      <mark>&lt;form-required-if conditions=&quot;checkbox[]=other&quot;&gt;</mark>
+        &lt;label class=&quot;dependent&quot;
+          &gt;&lt;span class=&quot;visibly-hidden&quot;&gt;Other value&lt;/span&gt;
+          &lt;input name=&quot;checkbox-other&quot; /&gt;
+        &lt;/label&gt;
+      <mark>&lt;/form-required-if&gt;</mark>
+    &lt;/div&gt;
+  &lt;/fieldset&gt;
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -536,23 +547,21 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Custom Indicators -->
-			<section>
+			<section class="demo-section" id="custom-indicators">
 				<h2>Custom Indicators</h2>
 				<p>
 					Customize the required indicator with HTML and control its
 					position.
 				</p>
-
-				<div class="demo-section" id="html-indicator">
+				<section class="demo-section" id="html-indicator">
 					<h3>HTML Indicator</h3>
 					<p>
 						The <code>indicator</code> attribute accepts HTML, like
 						<code>indicator="&lt;b&gt;*&lt;/b&gt;"</code>.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -563,16 +572,28 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="HTML Indicator code 6"
 									tabindex="0"
-								><code><mark>&lt;form-required-if
-  conditions="email=*" 
-  indicator="&lt;b&gt;*&lt;/b&gt;"&gt;</mark>
-  &lt;label for="company"&gt;Company
-    &lt;input name="company" id="company" aria-describedby="company-required" /&gt;
+									aria-label="HTML Indicator code 6"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email4&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="company-required"&gt;Uses a bold asterisk as the indicator&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;email4=*&quot; indicator=&quot;&lt;b&gt;*&lt;/b&gt;&quot;&gt;</mark>
+    &lt;label for=&quot;company&quot;
+      &gt;Company
+      &lt;input
+        name=&quot;company&quot;
+        id=&quot;company&quot;
+        aria-describedby=&quot;company-required&quot;
+      /&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;company-required&quot;
+      &gt;Uses a bold asterisk as the indicator&lt;/small
+    &gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -602,14 +623,14 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="indicator-positioning">
+				</section>
+				<section class="demo-section" id="indicator-positioning">
 					<h3>Indicator Positioning</h3>
 					<p>
 						Use <code>indicator-position="before"</code> to place
 						the indicator before the label text instead of after.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -620,19 +641,32 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Indicator Positioning code 7"
 									tabindex="0"
-								><code><mark>&lt;form-required-if
-  conditions="email=*"
-  indicator="*"
-  indicator-position="before"&gt;</mark>
-  &lt;label for="department"&gt;Department
-    &lt;input 
-      name="department" 
-      id="department" aria-describedby="department-required" /&gt;
+									aria-label="Indicator Positioning code 7"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email5&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="department-required"&gt;Indicator appears before the label text&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if
+    conditions=&quot;email5=*&quot;
+    indicator=&quot;*&quot;
+    indicator-position=&quot;before&quot;
+  &gt;</mark>
+    &lt;label for=&quot;department&quot;
+      &gt;Department
+      &lt;input
+        name=&quot;department&quot;
+        id=&quot;department&quot;
+        aria-describedby=&quot;department-required&quot;
+      /&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;department-required&quot;
+      &gt;Indicator appears before the label text&lt;/small
+    &gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -663,24 +697,22 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Label Structure Variations -->
-			<section>
+			<section class="demo-section" id="label-structure-variations">
 				<h2>Label Structure Variations</h2>
 				<p>
 					The component works with different <code>label</code> /
 					<code>input</code> markup patterns.
 				</p>
-
-				<div class="demo-section" id="sibling-label-input">
-					<h3>Sibling Label & Input</h3>
+				<section class="demo-section" id="sibling-label-input">
+					<h3>Sibling Label &amp; Input</h3>
 					<p>
 						<code>label</code> and <code>input</code> as siblings
 						instead of the <code>input</code> being nested in the
 						<code>label</code>.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -691,19 +723,19 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Sibling Label &amp; Input code 8"
 									tabindex="0"
-								><code><mark>&lt;form-required-if
-  conditions="email=*" 
-  indicator="*"&gt;</mark>
-  &lt;label for="field1"&gt;
-    Field label
+									aria-label="Sibling Label &amp; Input code 8"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email6&quot; /&gt;
   &lt;/label&gt;
-  &lt;input 
-    type="text" 
-    id="field1" 
-    name="field1" /&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;email6=*&quot; indicator=&quot;*&quot;&gt;</mark>
+    &lt;label for=&quot;field1&quot;&gt;Field label&lt;/label&gt;
+    &lt;input type=&quot;text&quot; id=&quot;field1&quot; name=&quot;field1&quot; /&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -727,14 +759,14 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="label-with-nested-elements">
+				</section>
+				<section class="demo-section" id="label-with-nested-elements">
 					<h3>Label with Nested Elements</h3>
 					<p>
 						Works with labels containing one or more nested
 						elements.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -745,17 +777,21 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Label with Nested Elements code 9"
 									tabindex="0"
-								><code><mark>&lt;form-required-if
-  conditions="email=*" 
-  indicator="*"&gt;</mark>
-  &lt;label for="field2"&gt;
-    &lt;span&gt;Multi-part&lt;/span&gt;
-    &lt;span&gt;label text&lt;/span&gt;
+									aria-label="Label with Nested Elements code 9"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email7&quot; /&gt;
   &lt;/label&gt;
-  &lt;input id="field2" name="field2" /&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;email7=*&quot; indicator=&quot;*&quot;&gt;</mark>
+    &lt;label for=&quot;field2&quot;
+      &gt;&lt;span&gt;Multi-part&lt;/span&gt; &lt;span&gt;label text&lt;/span&gt;&lt;/label
+    &gt;
+    &lt;input id=&quot;field2&quot; name=&quot;field2&quot; /&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -778,11 +814,11 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="label-wrapping-input">
+				</section>
+				<section class="demo-section" id="label-wrapping-input">
 					<h3>Label Wrapping Input</h3>
 					<p>Label can wrap the <code>input</code> element.</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -793,16 +829,21 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Label Wrapping Input code 10"
 									tabindex="0"
-								><code><mark>&lt;form-required-if
-  conditions="email=*" 
-  indicator="*"&gt;</mark>
-  &lt;label&gt;
-    &lt;span&gt;Wrapped input&lt;/span&gt;
-    &lt;input name="field3" /&gt;
+									aria-label="Label Wrapping Input code 10"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Email address
+    &lt;input type=&quot;email&quot; name=&quot;email8&quot; /&gt;
   &lt;/label&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;email8=*&quot; indicator=&quot;*&quot;&gt;</mark>
+    &lt;label
+      &gt;&lt;span&gt;Wrapped input&lt;/span&gt;
+      &lt;input name=&quot;field3&quot; /&gt;
+    &lt;/label&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -824,20 +865,18 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Complex Examples -->
-			<section>
+			<section class="demo-section" id="complex-examples">
 				<h2>Complex Examples</h2>
 				<p>More advanced use cases combining multiple techniques.</p>
-
-				<div class="demo-section" id="chained-dependencies">
+				<section class="demo-section" id="chained-dependencies">
 					<h3>Chained Dependencies</h3>
 					<p>
 						Field A makes Field B required, and Field B makes Field
 						C required.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -848,42 +887,44 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Chained Dependencies code 11"
 									tabindex="0"
-								><code>&lt;label&gt;Enable feature
-  &lt;input 
-    type="checkbox" 
-    name="enable" 
-    value="yes" /&gt;
-&lt;/label&gt;
-
-<mark>&lt;form-required-if 
-  conditions="enable=yes"&gt;</mark>
-  &lt;label for="feature-type"&gt;
-    Feature type
-    &lt;select 
-      name="feature-type" 
-      id="feature-type" aria-describedby="feature-required"&gt;
-      &lt;option value=""&gt;Select...&lt;/option&gt;
-      &lt;option value="basic"&gt;Basic&lt;/option&gt;
-      &lt;option value="advanced"&gt;
-        Advanced
-      &lt;/option&gt;
-    &lt;/select&gt;
+									aria-label="Chained Dependencies code 11"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;label
+    &gt;Enable feature
+    &lt;input type=&quot;checkbox&quot; name=&quot;enable&quot; value=&quot;yes&quot; /&gt;
   &lt;/label&gt;
-  &lt;small id="feature-required"&gt;Required when feature is enabled&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark>
 
-<mark>&lt;form-required-if 
-  conditions="feature-type=advanced"&gt;</mark>
-  &lt;label for="config"&gt;
-    Advanced config
-    &lt;textarea 
-      name="config" 
-      id="config" aria-describedby="config-required"&gt;&lt;/textarea&gt;
-  &lt;/label&gt;
-  &lt;small id="config-required"&gt;Required when "Advanced" is selected&lt;/small&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;enable=yes&quot;&gt;</mark>
+    &lt;label for=&quot;feature-type&quot;
+      &gt;Feature type
+      &lt;select
+        name=&quot;feature-type&quot;
+        id=&quot;feature-type&quot;
+        aria-describedby=&quot;feature-required&quot;
+      &gt;
+        &lt;option value=&quot;&quot;&gt;Select...&lt;/option&gt;
+        &lt;option value=&quot;basic&quot;&gt;Basic&lt;/option&gt;
+        &lt;option value=&quot;advanced&quot;&gt;Advanced&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;feature-required&quot;&gt;Required when feature is enabled&lt;/small&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+
+  <mark>&lt;form-required-if conditions=&quot;feature-type=advanced&quot;&gt;</mark>
+    &lt;label for=&quot;config&quot;
+      &gt;Advanced configuration
+      &lt;textarea
+        name=&quot;config&quot;
+        id=&quot;config&quot;
+        aria-describedby=&quot;config-required&quot;
+        rows=&quot;3&quot;
+      &gt;&lt;/textarea&gt;
+    &lt;/label&gt;
+    &lt;small id=&quot;config-required&quot;&gt;Required when &quot;Advanced&quot; is selected&lt;/small&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -943,15 +984,12 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Real-World Form -->
-			<section>
+			<section class="demo-section" id="real-world-example">
 				<h2>Real-World Example</h2>
 				<p>A complete contact form demonstrating practical usage.</p>
-
-				<div
+				<section
 					class="demo-section"
 					id="contact-form-with-conditional-fields"
 				>
@@ -960,6 +998,7 @@
 						This form collects contact preferences and conditionally
 						requires contact details.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -970,33 +1009,39 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Contact Form with Conditional Fields code 12"
 									tabindex="0"
-								><code>&lt;fieldset&gt;
-  &lt;legend&gt;How should we contact you?&lt;/legend&gt;
-  &lt;label&gt;
-    &lt;input type="checkbox" name="contact[]" value="email" /&gt;
-    Email
-  &lt;/label&gt;
-  &lt;label&gt;
-    &lt;input type="checkbox" name="contact[]" value="phone" /&gt;
-    Phone
-  &lt;/label&gt;
-&lt;/fieldset&gt;
+									aria-label="Contact Form with Conditional Fields code 12"
+									data-language="html"
+								><code>&lt;form method=&quot;dialog&quot;&gt;
+  &lt;fieldset&gt;
+    &lt;legend&gt;How should we contact you?&lt;/legend&gt;
+    &lt;label
+      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;contact[]&quot; value=&quot;email&quot; /&gt;
+      Email&lt;/label
+    &gt;
+    &lt;label
+      &gt;&lt;input type=&quot;checkbox&quot; name=&quot;contact[]&quot; value=&quot;phone&quot; /&gt;
+      Phone&lt;/label
+    &gt;
+  &lt;/fieldset&gt;
 
-<mark>&lt;form-required-if conditions="contact[]=email"&gt;</mark>
-  &lt;label for="contact-email"&gt;
-    Email address
-    &lt;input type="email" name="contact-email" id="contact-email" /&gt;
-  &lt;/label&gt;
-<mark>&lt;/form-required-if&gt;</mark>
+  <mark>&lt;form-required-if conditions=&quot;contact[]=email&quot;&gt;</mark>
+    &lt;label for=&quot;contact-email&quot;
+      &gt;Email address
+      &lt;input type=&quot;email&quot; name=&quot;contact-email&quot; id=&quot;contact-email&quot; /&gt;
+    &lt;/label&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
 
-<mark>&lt;form-required-if conditions="contact[]=phone"&gt;</mark>
-  &lt;label for="contact-phone"&gt;
-    Phone number
-    &lt;input type="tel" name="contact-phone" id="contact-phone" /&gt;
-  &lt;/label&gt;
-<mark>&lt;/form-required-if&gt;</mark></code></pre>
+  <mark>&lt;form-required-if conditions=&quot;contact[]=phone&quot;&gt;</mark>
+    &lt;label for=&quot;contact-phone&quot;
+      &gt;Phone number
+      &lt;input type=&quot;tel&quot; name=&quot;contact-phone&quot; id=&quot;contact-phone&quot; /&gt;
+    &lt;/label&gt;
+  <mark>&lt;/form-required-if&gt;</mark>
+
+  &lt;button type=&quot;submit&quot;&gt;Check details&lt;/button&gt;
+  &lt;button type=&quot;reset&quot;&gt;Reset&lt;/button&gt;
+&lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -1006,7 +1051,7 @@
 										<input
 											type="text"
 											name="name"
-											required
+											required=""
 										/>
 									</label>
 
@@ -1063,7 +1108,7 @@
 										<textarea
 											name="message"
 											id="message"
-											required
+											required=""
 											rows="4"
 										></textarea>
 									</label>
@@ -1080,10 +1125,8 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- API Reference -->
 			<section class="api-reference">
 				<h2>API Reference</h2>
 				<p>
@@ -1096,19 +1139,14 @@
 				</p>
 			</section>
 		</main>
-
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
-				<a href="https://github.com/aarongustafson/form-required-if"
-					>GitHub</a
-				>.
 			</p>
 		</footer>
+		<script type="module" src="../define.js"></script>
 
-		<script src="../define.js" type="module"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

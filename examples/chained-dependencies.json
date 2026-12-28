@@ -1,0 +1,15 @@
+{
+	"id": "chained-dependencies",
+	"title": "Chained Dependencies",
+	"description": "chained-dependencies/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Chained Dependencies code 11",
+		"live": "Live example"
+	},
+	"live": { "html": "chained-dependencies/example.html" },
+	"sources": [
+		{ "file": "chained-dependencies/example.html", "language": "html" }
+	]
+}

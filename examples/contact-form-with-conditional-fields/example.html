@@ -1,0 +1,45 @@
+<form method="dialog">
+	<label
+		>Name
+		<input type="text" name="name" required="" />
+	</label>
+
+	<fieldset>
+		<legend>How should we contact you?</legend>
+		<label
+			><input type="checkbox" name="contact[]" value="email" />
+			Email</label
+		>
+		<label
+			><input type="checkbox" name="contact[]" value="phone" />
+			Phone</label
+		>
+	</fieldset>
+
+	<form-required-if conditions="contact[]=email">
+		<label for="contact-email"
+			>Email address
+			<input type="email" name="contact-email" id="contact-email" />
+		</label>
+	</form-required-if>
+
+	<form-required-if conditions="contact[]=phone">
+		<label for="contact-phone"
+			>Phone number
+			<input type="tel" name="contact-phone" id="contact-phone" />
+		</label>
+	</form-required-if>
+
+	<label for="message"
+		>Message
+		<textarea name="message" id="message" required="" rows="4"></textarea>
+	</label>
+
+	<button type="submit">Check details</button>
+	<button type="reset">Reset</button>
+	<p>
+		Validation only: no message will be sent. Choose Email or Phone, then
+		provide the matching contact details. Name and Message are always
+		required.
+	</p>
+</form>

@@ -1,0 +1,15 @@
+{
+	"id": "indicator-positioning",
+	"title": "Indicator Positioning",
+	"description": "indicator-positioning/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Indicator Positioning code 7",
+		"live": "Live example"
+	},
+	"live": { "html": "indicator-positioning/example.html" },
+	"sources": [
+		{ "file": "indicator-positioning/example.html", "language": "html" }
+	]
+}
