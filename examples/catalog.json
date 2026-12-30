@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/form-required-if",
 		"tagName": "form-required-if",
 		"registrationExport": "./define.js",
-		"version": "3.3.0"
+		"version": "3.4.0"
 	},
 	"styles": ":where(.demo, .component-story) form-required-if:defined label.dependent {\n\tdisplay: none;\n}\n\n:where(.demo, .component-story)\n\tform-required-if:defined\n\tlabel.dependent:has([required]) {\n\tdisplay: block;\n}\n\n:where(.demo, .component-story) form-required-if:has([required]) > label {\n\tborder-inline-start: 3px solid #a63232;\n\tpadding-inline-start: 0.5rem;\n\tbackground: #f7d3d3;\n\tcolor: #000;\n}\n\n:where(.demo, .component-story) .other-radio label + *,\n:where(.demo, .component-story) .other-checkbox label + * {\n\tmin-inline-size: 0;\n}\n",
 	"publicFiles": [
@@ -328,8 +328,8 @@
 				{
 					"file": "esm/registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.3.0/form-required-if.js?bundle&target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.3.0/form-required-if.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.4.0/form-required-if.js?bundle&target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormRequiredIfElement } from 'https://esm.sh/@aarongustafson/form-required-if@3.4.0/form-required-if.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-required-if')) {\n    customElements.define('form-required-if', FormRequiredIfElement);\n  }\n&lt;/script&gt;</mark>"
 				},
 				{
 					"file": "esm/example.html",
